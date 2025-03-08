@@ -108,7 +108,7 @@ int main(void) {
             PositionTracking_IntegratePosition(0.1);
             PositionTracking_getAllPositions(&posX, &posY, &posZ);
 
-            printf("X: %3.4f\tY: %3.4f\tZ: %3.4f\n", roll, pitch, yaw);
+            printf("X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
 
             lastTime = time;
         }
