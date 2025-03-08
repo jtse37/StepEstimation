@@ -13,13 +13,13 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-int xVelocity = 0;
-int yVelocity = 0;
-int zVelocity = 0;
+float xVelocity = 0;
+float yVelocity = 0;
+float zVelocity = 0;
 
-int xPos = 0;
-int yPos = 0;
-int zPos = 0;
+float xPos = 0;
+float yPos = 0;
+float zPos = 0;
 
 void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
@@ -41,7 +41,7 @@ void GenerateRotationMatrix(float rot[DIM][DIM]) {
     return;
 }
 
-void PositionTracking_IntegratePosition(int timestep) {
+void PositionTracking_IntegratePosition(float timestep) {
     float rot[DIM][DIM];
     GenerateRotationMatrix(rot);
 
@@ -66,18 +66,28 @@ void PositionTracking_IntegratePosition(int timestep) {
     return;
 }
 
-void PositionTracking_getAllPositions(int* x, int* y, int* z) {
+void PositionTracking_getAllPositions(float* x, float* y, float* z) {
     *x = xPos;
     *y = yPos;
     *z = zPos;
 }
 
-int PositionTracking_getXPosition() {
+float PositionTracking_getXPosition() {
     return xPos;
 }
-int PositionTracking_getYPosition() {
+float PositionTracking_getYPosition() {
     return yPos;
 }
-int PositionTracking_getZPosition() {
+float PositionTracking_getZPosition() {
     return zPos;
+}
+
+float PositionTracking_getXVelocity() {
+    return xVelocity;
+}
+float PositionTracking_getYVelocity() {
+    return yVelocity;
+}
+float PositionTracking_getZVelocity() {
+    return zVelocity;
 }
