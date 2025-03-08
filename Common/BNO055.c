@@ -1,4 +1,4 @@
-b/**
+/**
  * @file    BNO055.c
  *
  * Software module to communicate with the IMU over I2C.
