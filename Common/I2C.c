@@ -136,7 +136,7 @@ unsigned char I2C_WriteReg(
         return ERROR;
     }
 
-    return SUCCESS;   
+    return SUCCESS;
 }
 
 /** I2C_ReadInt(I2CAddress, deviceRegisterAddress, isBigEndian)
@@ -154,7 +154,7 @@ unsigned char I2C_WriteReg(
  */
 int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian){
     short data = 0; // 16-bit return value.
-    
+
     // Get first byte.
     unsigned char byte = I2C_ReadRegister(I2CAddress, deviceRegisterAddress);
     if (isBigEndian)
@@ -183,12 +183,12 @@ unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegiste
     I2CAddress = I2CAddress << 1; // Use 8-bit address.
 
     data = (uint8_t*)data;
-    ret = HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress, I2C_MEMADD_SIZE_8BIT, &data, 2, HAL_MAX_DELAY);
+    ret = HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress, I2C_MEMADD_SIZE_8BIT, (uint8_t*)&data, 2, HAL_MAX_DELAY);
     if (ret != HAL_OK)
     {
         printf("I2C Tx Error on write data\r\n");
         return ERROR;
     }
 
-    return SUCCESS;   
+    return SUCCESS;
 }

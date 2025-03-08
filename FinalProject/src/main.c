@@ -5,7 +5,7 @@
 #include <BNO055.h>
 #include <timers.h>
 #include <Oled.h>
-#include <PositionTracking.h>
+//#include <PositionTracking.h>
 
     int MagRadius = 0x1e0;
     int AccRadius = 0x3e8;
@@ -105,10 +105,10 @@ int main(void) {
             yaw = BNO055_ReadEulerYaw()/16.0;
             printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
-            PositionTracking_IntegratePosition(0.1);
-            PositionTracking_getAllPositions(&posX, &posY, &posZ);
+            //PositionTracking_IntegratePosition(0.1);
+            //PositionTracking_getAllPositions(&posX, &posY, &posZ);
 
-            printf("X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
+            //printf("X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
 
             lastTime = time;
         }
