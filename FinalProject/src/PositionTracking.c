@@ -50,7 +50,7 @@ void PositionTracking_IntegratePosition(int timestep) {
 
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
-        linAccel[i] = (rawLinAccel[i] / 1000.0) / 9.8; // assuming units are mg rn this converts to m/s^2
+        linAccel[i] = (rawLinAccel[i] / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
     }
 
     float result[DIM];
