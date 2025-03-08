@@ -5,6 +5,7 @@
 #include <BNO055.h>
 #include <timers.h>
 #include <Oled.h>
+#include <PositionTracking.h>
 
     int MagRadius = 0x1e0;
     int AccRadius = 0x3e8;
@@ -25,14 +26,19 @@ double yaw = 0;
 
 uint32_t time = 0, lastTime = 0;
 /**
- * @details 
+ * @details
  */
 int main(void) {
 	//init all required functions
 	BOARD_Init();
+    printf("mario");
 	TIMER_Init();
 
+    printf("bean");
+
     BNO055_Init();
+
+    printf("bald");
 
     BNO055_SetMode(OPERATION_MODE_CONFIG);
 
@@ -90,7 +96,7 @@ int main(void) {
 
     BNO055_SetMode(currentMode);
 
-
+    float posX, posY, posZ;
     while(TRUE){
         time = TIMERS_GetMilliSeconds();
         if(time-lastTime >= 100){
@@ -98,6 +104,12 @@ int main(void) {
             pitch = BNO055_ReadEulerPitch()/16.0;
             yaw = BNO055_ReadEulerYaw()/16.0;
             printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
+
+            PositionTracking_IntegratePosition(0.1);
+            PositionTracking_getAllPositions(&posX, &posY, &posZ);
+
+            printf("X: %3.4f\tY: %3.4f\tZ: %3.4f\n", roll, pitch, yaw);
+
             lastTime = time;
         }
 

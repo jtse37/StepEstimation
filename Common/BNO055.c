@@ -1,4 +1,4 @@
-/** 
+b/**
  * @file    BNO055.c
  *
  * Software module to communicate with the IMU over I2C.
@@ -6,13 +6,13 @@
  *
  * @author  Aaron Hunter
  * @author  Adam Korycki
- * 
+ *
  * @date    11 Apr 2022
  */
 
 #include <stdio.h>
 #include <I2C.h>
-#include <BNO055.h> 
+#include <BNO055.h>
 #include <timers.h>
 #include <Board.h>
 
@@ -251,12 +251,12 @@ int8_t BNO055_Init(void){
 
     unsigned char byteReturn;
     // Delaying to ensure that successive programs do not glitch the sensor.
-    DelayMicros(1000000); 
-    
+    DelayMicros(1000000);
+
     // Reset the device to allow for device reflashing without communication
     // breakdowns (they're always the same )':).
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
-    DelayMicros(1000000); 
+    DelayMicros(1000000);
 
     // Read chip ID to verify sensor connection.
     byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
@@ -265,7 +265,7 @@ int8_t BNO055_Init(void){
     }
 
     /**
-     * Default state is in CONFIG_MODE. This is the only mode in which all the 
+     * Default state is in CONFIG_MODE. This is the only mode in which all the
      * writable register map entries can be changed. (Exceptions from this rule
      * are the interrupt registers (INT and INT_MSK) and the operation mode
      * register (OPR_MODE), which can be modified in any operation mode.)
@@ -458,20 +458,25 @@ void BNO055_SetAccRadius(int norm){
 
 void BNO055_SetGyroOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, &z);
 }
 void BNO055_SetMagOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, &z);
 }
 void BNO055_SetAccOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, &z);
 }
 
+void BNO055_ReadLinearAccels(int* x, int* y, int* z){
+    *x = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_X_LSB_ADDR, 0);
+    *y = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Y_LSB_ADDR, 0);
+    *z = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Z_LSB_ADDR, 0);
+}
 
 /*  PRIVATE FUNCTIONS   */
 void DelayMicros(uint32_t microsec){
@@ -481,7 +486,7 @@ void DelayMicros(uint32_t microsec){
 
 
 /** BNO055_TEST
- * 
+ *
  * Uncomment the below "#define" to run the BNO055_TEST.
  *
  * SUCCESS - Printed analog values for each channel are correct.
