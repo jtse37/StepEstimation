@@ -1,0 +1,118 @@
+\documentclass[12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage[siunitx, RPvoltages, europeanresistors]{circuitikz}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pgf,pgfplots,pgfplotstable}
+\usepackage{amsmath, mathtools}
+\usepackage{csvsimple}
+\usepackage{multicol}
+\usepackage{physics}
+
+\ctikzset{amplifiers/fill=cyan!20}
+\pgfplotsset{compat=newest, table/search path = {data}}
+\usepgfplotslibrary{units}
+\graphicspath{{./figures}}
+\pagestyle{fancy}
+
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\DeclareMathOperator{\sinc}{sinc}
+\DeclareMathOperator{\atan2}{atan2}
+
+\hypersetup{
+	pdftitle={ECE 167 - Final Project},
+	pdfauthor={Alexander Rochelle, James Tse},
+	bookmarksopen=true,
+	bookmarksopenlevel=1
+}
+
+\fancyhead{}
+\fancyfoot{}
+\fancyfoot[R]{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+	\begin{center}
+		\Large{Alexander Rochelle \\ \& \\ James Tse}\\
+		\bigskip
+		\large {ECE 167 - Final Project}\\
+		\normalsize
+		\today\\
+		\medskip
+		\normalsize{Commit ID: }\\
+	\end{center}
+	\tableofcontents
+\end{titlepage}
+
+\section{Overview}
+
+\par\bigskip\noindent
+Parts Used:
+\begin{itemize}
+	\setlength\itemsep{0em}
+	\item STM32 Nucleo-64
+	\item UCSC Nucleo I/O Shield
+	\item Breadboard
+	\item BNO055 IMU
+	\item Jumper wires
+\end{itemize}
+
+\section{Wiring and Diagrams}
+\begin{figure}[H]
+	\centering
+	\begin{circuitikz}
+		\ctikzset{multipoles/thickness=3}
+		\ctikzset{capacitors/width=.15}
+		\ctikzset{multipoles/dipchip/width=2}
+		\draw (0,0) node[dipchip,
+		num pins=12, hide numbers, no topmark,
+		external pins width=0](C){IMU};
+
+		\node [right, font=\tiny] at (C.bpin 1) {Vin};
+		\node [right, font=\tiny] at (C.bpin 2) {3Vo};
+		\node [right, font=\tiny] at (C.bpin 3) {GND};
+		\node [right, font=\tiny] at (C.bpin 4) {SDA};
+		\node [right, font=\tiny] at (C.bpin 5) {SCL};
+		\node [right, font=\tiny] at (C.bpin 6) {RST};
+
+		\node [left, font=\tiny] at (C.bpin 8) {ADR};
+		\node [left, font=\tiny] at (C.bpin 9) {INT};
+		\node [left, font=\tiny] at (C.bpin 10) {PS1};
+		\node [left, font=\tiny] at (C.bpin 11) {PS2};
+
+		\draw (C.bpin 3) --++(-3.5, 0) node[ground]{};
+		\draw (C.bpin 2) --++(-1, 0) node[vcc]{3.3\unit{\volt}};
+
+		\draw (C.bpin 4) --++ (-1,0) node[left](){SDA};
+		\draw (C.bpin 5) --++ (-1,0) node[left](){SCL};
+	\end{circuitikz}
+	\caption{IMU Sensor}
+	\label{fig:IMU}
+\end{figure}
+
+\subsection{Explanation of Wiring Diagram}
+
+The wiring diagram for this lab was quite simple as the lab only focused on the BNO055. All we needed to do was connect four pins from the STM32 to four terminals of the BNO055 breakout. The BNO055 was powered with 3.3 Volts from pin 60 and grounded by pin 63. The SCL terminal was connected to the SCL pin of the STM32 which is pin 61 and the SDA terminal was connected to the SDA pin which is pin 62.
+
+\pagebreak
+\section{Project Design}
+\subsection{Library Functions}
+
+\subsection{Position Tracking}
+
+\pagebreak
+\section{Conclusion}
+
+
+\end{document}
+
