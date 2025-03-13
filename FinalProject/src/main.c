@@ -3,6 +3,7 @@
 #include <math.h>
 #include <Board.h>
 #include <BNO055.h>
+#include <BNO055ext.h>
 #include <timers.h>
 #include <Oled.h>
 

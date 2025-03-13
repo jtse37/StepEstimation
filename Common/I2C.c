@@ -176,8 +176,17 @@ int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian){
 }
 
 
-
-
+/** I2C_WriteInt(I2CAddress, deviceRegisterAddress, data)
+ *
+ * Writes two sequential registers to build a 16-bit value.
+ *
+ * @param   I2CAddress              (unsigned char) 7-bit address of I2C device
+ *                                                  wished to interact with.
+ * @param   deviceRegisterAddress   (unsigned char) 8-bit address of register on
+ *                                                  device.
+ * @param   data                    (void*)         pointer to data
+ * @return                          (unsigned char) [SUCCESS, ERROR]
+ */
 unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegisterAddress, void* data){
     HAL_StatusTypeDef ret;
     I2CAddress = I2CAddress << 1; // Use 8-bit address.
