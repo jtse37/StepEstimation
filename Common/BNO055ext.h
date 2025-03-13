@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#include "BNO055.h"
+#include <BNO055.h>
 
 /**
  * @brief Changes the BNO055 to a different mode
@@ -52,6 +52,11 @@ void BNO055_ReadAccOffsets(int* x, int* y, int* z);
 void BNO055_SetMagRadius(int norm);
 void BNO055_SetAccRadius(int norm);
 
+void BNO055_SetGyroOffsets(int x, int y, int z);
+void BNO055_SetMagOffsets(int x, int y, int z);
+void BNO055_SetAccOffsets(int x, int y, int z);
+
+void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 
 
 

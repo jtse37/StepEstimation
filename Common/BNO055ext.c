@@ -182,33 +182,33 @@ static enum{
     MAG_RADIUS_MSB_ADDR = 0X6A
 } BNO055_P0_REGISTERS;
 
-static enum{
-    /* PAGE1 REGISTER DEFINITION START*/
-    /*sensor configurations*/
-    BNO055_ACC_CONFIG = 0x08,
-    BNO055_MAG_CONFIG = 0x09,
-    BNO055_GYR_CONFIG_0 = 0x0A,
-    BNO055_GYR_CONFIG_1 = 0x0B,
-    BNO055_ACC_SLEEP_CONFIG = 0x0C,
-    BNO055_GYR_SLEEP_CONFIG = 0x0D,
-    BNO055_INT_MSK = 0x0F,
-    BNO055_INT_EN = 0x10,
-    BNO055_ACC_AM_THRES = 0x11,
-    BNO055_ACC_INT_SETTINGS = 0x12,
-    BNO055_ACC_HG_DURATION = 0x13,
-    BNO055_ACC_HG_THRES = 0x14,
-    BNO055_ACC_NM_THRES = 0x15,
-    BNO055_ACC_NM_SET = 0x16,
-    BNO055_GYR_INT_SETTINGS = 0x17,
-    BNO055_GYR_HR_X_SET = 0x18,
-    BNO055_GYR_DUR_X = 0x19,
-    BNO055_GYR_HR_Y_SET = 0x1A,
-    BNO055_GYR_DUR_Y = 0x1B,
-    BNO055_GYR_HR_Z_SET = 0x1C,
-    BNO055_GYR_DUR_Z = 0x1D,
-    BNO055_GYR_AM_THRES = 0x1E,
-    BNO055_GYR_AM_SET = 0x1F
-} BNO055_P1_REGISTERS;
+// static enum{
+//     /* PAGE1 REGISTER DEFINITION START*/
+//     /*sensor configurations*/
+//     BNO055_ACC_CONFIG = 0x08,
+//     BNO055_MAG_CONFIG = 0x09,
+//     BNO055_GYR_CONFIG_0 = 0x0A,
+//     BNO055_GYR_CONFIG_1 = 0x0B,
+//     BNO055_ACC_SLEEP_CONFIG = 0x0C,
+//     BNO055_GYR_SLEEP_CONFIG = 0x0D,
+//     BNO055_INT_MSK = 0x0F,
+//     BNO055_INT_EN = 0x10,
+//     BNO055_ACC_AM_THRES = 0x11,
+//     BNO055_ACC_INT_SETTINGS = 0x12,
+//     BNO055_ACC_HG_DURATION = 0x13,
+//     BNO055_ACC_HG_THRES = 0x14,
+//     BNO055_ACC_NM_THRES = 0x15,
+//     BNO055_ACC_NM_SET = 0x16,
+//     BNO055_GYR_INT_SETTINGS = 0x17,
+//     BNO055_GYR_HR_X_SET = 0x18,
+//     BNO055_GYR_DUR_X = 0x19,
+//     BNO055_GYR_HR_Y_SET = 0x1A,
+//     BNO055_GYR_DUR_Y = 0x1B,
+//     BNO055_GYR_HR_Z_SET = 0x1C,
+//     BNO055_GYR_DUR_Z = 0x1D,
+//     BNO055_GYR_AM_THRES = 0x1E,
+//     BNO055_GYR_AM_SET = 0x1F
+// } BNO055_P1_REGISTERS;
 
 /** BNO055 power settings */
 static enum{
@@ -240,7 +240,7 @@ void BNO055_Calibrate(void){
     }
     uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
 
-    printCalibrationVars();
+    BNO055_printCalibrationVars();
 
     BNO055_SetMode(currentMode);
 }
@@ -369,12 +369,6 @@ void BNO055_SetAccOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, &z);
 }
 
-
-/*  PRIVATE FUNCTIONS   */
-void DelayMicros(uint32_t microsec){
-    uint32_t curr_us = TIMERS_GetMicroSeconds();
-    while ((TIMERS_GetMicroSeconds() - curr_us) < microsec);
-}
 
 
 /** BNO055_TEST
