@@ -225,6 +225,51 @@ uint8_t BNO055_SetMode(uint8_t mode){
     return currentMode;
 }
 
+void BNO055_Calibrate(void){
+    uint8_t status = BNO055_ReadCalStatus();
+    uint8_t gyro = (status & 0b00110000)>>4;
+    uint8_t acc = (status & 0b00001100)>>2;
+    uint8_t mag = status & 0b00000011;
+
+    while(gyro!=3 || acc!=3 || mag!=3){
+        status = BNO055_ReadCalStatus();
+        gyro = (status & 0b00110000)>>4;
+        acc = (status & 0b00001100)>>2;
+        mag = status & 0b00000011;
+        printf("gyro: %d\tacc: %d\tmag: %d\n", gyro, acc, mag);
+    }
+    uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
+
+    printCalibrationVars();
+
+    BNO055_SetMode(currentMode);
+}
+
+void BNO055_printCalibrationVars(void){
+    int x=0, y=0, z=0;
+
+    printf("Please copy and past the following variables into your program:\n\n");
+
+    printf("int MagRadius = %x\n", BNO055_ReadMagRadius());
+    printf("AccRadius = %x\n", BNO055_ReadAccRadius());
+
+    BNO055_ReadGyroOffsets(&x, &y, &z);
+    printf("GyroOffsetX = %x\n", x);
+    printf("GyroOffsetY = %x\n", y);
+    printf("GyroOffsetZ = %x\n", z);
+
+    BNO055_ReadAccOffsets(&x, &y, &z);
+    printf("AccOffsetX = %x\n", x);
+    printf("AccOffsetY = %x\n", y);
+    printf("AccOffsetZ = %x\n", z);
+
+    BNO055_ReadMagOffsets(&x, &y, &z);
+    printf("MagOffsetX = %x\n", x);
+    printf("MagOffsetY = %x\n", y);
+    printf("MagOffsetZ = %x\n", z);
+    printf("\n\n");
+}
+
 int BNO055_ReadEulerRoll(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_R_LSB_ADDR, 0));
 }

@@ -45,52 +45,7 @@ int main(void) {
 
     BNO055_SetMode(OPERATION_MODE_NDOF);
 
-
-
-    uint8_t status = BNO055_ReadCalStatus();
-    uint8_t gyro = (status & 0b00110000)>>4;
-    uint8_t acc = (status & 0b00001100)>>2;
-    uint8_t mag = status & 0b00000011;
-
-    while(gyro!=3 || acc!=3 || mag!=3){
-        time = TIMERS_GetMilliSeconds();
-        if(time-lastTime >= 100){
-            status = BNO055_ReadCalStatus();
-            gyro = (status & 0b00110000)>>4;
-            acc = (status & 0b00001100)>>2;
-            mag = status & 0b00000011;
-            printf("gyro: %d\tacc: %d\tmag: %d\n", gyro, acc, mag);
-            lastTime = time;
-        }
-    }
-    uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
-
-    printf("Mag Radius: %x\n", BNO055_ReadMagRadius());
-    printf("Acc Radius: %x\n", BNO055_ReadAccRadius());
-    printf("\n");
-
-    int x=0, y=0, z=0;
-    BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("Gyro X Offset: %x\n", x);
-    printf("Gyro Y Offset: %x\n", y);
-    printf("Gyro Z Offset: %x\n", z);
-    printf("\n");
-
-
-    BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("Acc X Offset: %x\n", x);
-    printf("Acc Y Offset: %x\n", y);
-    printf("Acc Z Offset: %x\n", z);
-    printf("\n");
-
-    BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("Mag X Offset: %x\n", x);
-    printf("Mag Y Offset: %x\n", y);
-    printf("Mag Z Offset: %x\n", z);
-    printf("\n");
-
-    BNO055_SetMode(currentMode);
-
+    BNO055_Calibrate();
 
     while(TRUE){
         time = TIMERS_GetMilliSeconds();

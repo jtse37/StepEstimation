@@ -1,13 +1,26 @@
-#ifndef BNO055_H
-#define	BNO055_H
+#ifndef BNO055ext_H
+#define	BNO055ext_H
 
 #include <stdint.h>
 
 #include "BNO055.h"
 
-
+/**
+ * @brief Changes the BNO055 to a different mode
+ * @param mode new mode to set
+ * @return the previous mode
+ */
 uint8_t BNO055_SetMode(uint8_t mode);
 
+/**
+ * @brief Prints the calibration variables 
+ */
+void BNO055_printCalibrationVars(void);
+
+/**
+ * @brief Run the calibration procedure. Sensor need to be rotated slowly into multiple positions and remain stable in some positions. Prints calibration status during this process. Fully calibrated when all values are 3.
+ */
+void BNO055_Calibrate(void);
 
 int BNO055_ReadEulerRoll(void);
 int BNO055_ReadEulerPitch(void);
