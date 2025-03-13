@@ -107,8 +107,10 @@ The wiring diagram for this lab was quite simple as the lab only focused on the 
 \pagebreak
 \section{Project Design}
 \subsection{Library Functions}
+The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library was created for this purpose. 
 
 \subsection{Position Tracking}
+During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path. 
 
 \pagebreak
 \section{Conclusion}
