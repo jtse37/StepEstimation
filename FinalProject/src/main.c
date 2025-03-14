@@ -37,11 +37,11 @@ int main(void) {
 
     BNO055_SetMode(OPERATION_MODE_CONFIG);
 
-    BNO055_SetMagRadius(MagRadius);
-    BNO055_SetAccRadius(AccRadius);
-    BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
-    BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
-    BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+    // BNO055_SetMagRadius(MagRadius);
+    // BNO055_SetAccRadius(AccRadius);
+    // BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
+    // BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
+    // BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
 
     BNO055_SetMode(OPERATION_MODE_NDOF);
 

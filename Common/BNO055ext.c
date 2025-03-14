@@ -248,25 +248,25 @@ void BNO055_Calibrate(void){
 void BNO055_printCalibrationVars(void){
     int x=0, y=0, z=0;
 
-    printf("Please copy and past the following variables into your program:\n\n");
+    printf("\\nPlease copy and past the following variables into your program:\n\n");
 
-    printf("int MagRadius = %x\n", BNO055_ReadMagRadius());
-    printf("AccRadius = %x\n", BNO055_ReadAccRadius());
+    printf("int MagRadius = 0x%x;\n", BNO055_ReadMagRadius());
+    printf("AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
 
     BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("GyroOffsetX = %x\n", x);
-    printf("GyroOffsetY = %x\n", y);
-    printf("GyroOffsetZ = %x\n", z);
+    printf("GyroOffsetX = 0x%x;\n", x);
+    printf("GyroOffsetY = 0x%x;\n", y);
+    printf("GyroOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("AccOffsetX = %x\n", x);
-    printf("AccOffsetY = %x\n", y);
-    printf("AccOffsetZ = %x\n", z);
+    printf("AccOffsetX = 0x%x;\n", x);
+    printf("AccOffsetY = 0x%x;\n", y);
+    printf("AccOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("MagOffsetX = %x\n", x);
-    printf("MagOffsetY = %x\n", y);
-    printf("MagOffsetZ = %x\n", z);
+    printf("MagOffsetX = 0x%x;\n", x);
+    printf("MagOffsetY = 0x%x;\n", y);
+    printf("MagOffsetZ = 0x%x;\n", z);
     printf("\n\n");
 }
 
