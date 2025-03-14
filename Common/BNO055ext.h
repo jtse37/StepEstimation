@@ -22,6 +22,9 @@ void BNO055_printCalibrationVars(void);
  */
 void BNO055_Calibrate(void);
 
+
+// void BNO055_LoadCalibrationVars(int MagRadius, int AccRadius);
+
 int BNO055_ReadEulerRoll(void);
 int BNO055_ReadEulerPitch(void);
 int BNO055_ReadEulerYaw(void);
@@ -58,6 +61,13 @@ void BNO055_SetAccOffsets(int x, int y, int z);
 
 void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 
+void BNO055_SetUnits(uint8_t units);
 
+void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z);
+
+void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z);
+
+
+void BNO055_ResetRemaps(void);
 
 #endif

@@ -270,6 +270,19 @@ void BNO055_printCalibrationVars(void){
     printf("\n\n");
 }
 
+
+// void BNO055_LoadCalibrationVars(){
+//     BNO055_SetMode(OPERATION_MODE_CONFIG);
+
+//     BNO055_SetMagRadius(MagRadius);
+//     BNO055_SetAccRadius(AccRadius);
+//     BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
+//     BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
+//     BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+
+//     BNO055_SetMode(OPERATION_MODE_NDOF);
+//}
+
 int BNO055_ReadEulerRoll(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_R_LSB_ADDR, 0));
 }
@@ -370,69 +383,46 @@ void BNO055_SetAccOffsets(int x, int y, int z){
 }
 
 
-
-/** BNO055_TEST
- * 
- * Uncomment the below "#define" to run the BNO055_TEST.
- *
- * SUCCESS - Printed analog values for each channel are correct.
+/**
+ * @brief Set the units
+ * @param a Accelerometer units (0b0 = m/s^2, 0b1 = mg)
+ * @param g Gyroscope units (0b0 = deg/s, 0b1 = rad/s)
+ * @param e Euler angle units (0b0 = deg, 0b1 = rad)
+ * @param t Temperature units (0b0 = C, 0b1 = F)
  */
-//#define BNO055_TEST
-#ifdef BNO055_TEST
-#define BNO055_TEST
+void BNO055_SetUints(uint8_t a, uint8_t g, uint8_t e, uint8_t t){
+    uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
+}
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <Board.h>
-#include <BNO055.h>
+/**
+ * @brief Remap an axis to another (0b00 = x, 0b01 = y, 0b10 = z)
+ * @param x Axis to remap x to
+ * @param y Axis to remap y to
+ * @param z Axis to remap z to
+ */
+void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
+    uint8_t remaps = x & 0x3 | (y & 0x3)<<2 | (z & 0x3)<<4;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, remaps);
+}
 
-int main(void)
-{
-    char initResult = BNO055_Init();
+/**
+ * @brief Change the sign for an axis (0 = positive, 1 = negative)
+ * @param x Sign for x axis
+ * @param y Sign for y axis
+ * @param z Sign for z axis
+ */
+void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
+    uint8_t signs = z & 0x1 | (y & 0x1)<<1 | (x & 0x1)<<2;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, signs);
+}
 
-    if (initResult != TRUE)
-    {
-        printf("Initialization of IMU failed, stopping here\r\n");
-    } else {
-        printf("Initialization succeeded\r\n");
-        while (TRUE)
-        {
-            printf(
-                    "Gyro: (%+06d, %+06d, %+06d)   ",
-                    BNO055_ReadGyroX(),
-                    BNO055_ReadGyroY(),
-                    BNO055_ReadGyroZ()
-            );
-            printf(
-                "Accel: (%+06d, %+06d, %+06d)   ",
-                BNO055_ReadAccelX(),
-                BNO055_ReadAccelY(),
-                BNO055_ReadAccelZ()
-            );
-            printf(
-                "Mag: (%+06d, %+06d, %+06d)   ",
-                BNO055_ReadMagX(),
-                BNO055_ReadMagY(),
-                BNO055_ReadMagZ()
-            );
-            printf("Temp: %+06d", BNO055_ReadTemp());
-            printf("\r\n");
-            DelayMicros(100000);
-            //HAL_Delay(100);
-        }
-    }
-
-    /*
-    unsigned char byteReturn = I2C_ReadRegister(
-        BNO055_ADDRESS_A,
-        BNO055_OPR_MODE_ADDR
-    );
-    printf("BNO055 op-mode = 0x%x\r\n", byteReturn);
-    byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
-    printf("BNO055 chip ID = 0x%x\r\n", byteReturn);
-    */
-    while (TRUE);
+/**
+ * @brief Resets the axis and sign maps to default values
+ */
+void BNO055_ResetRemaps(void){
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, 0x24);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, 0x00);
 }
 
 
-#endif  /*  BNO055_TEST */
