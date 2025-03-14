@@ -61,13 +61,34 @@ void BNO055_SetAccOffsets(int x, int y, int z);
 
 void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 
-void BNO055_SetUnits(uint8_t units);
+/**
+ * @brief Set the units
+ * @param a Accelerometer units (0b0 = m/s^2, 0b1 = mg)
+ * @param g Gyroscope units (0b0 = deg/s, 0b1 = rad/s)
+ * @param e Euler angle units (0b0 = deg, 0b1 = rad)
+ * @param t Temperature units (0b0 = C, 0b1 = F)
+ */
+void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t);
 
+/**
+ * @brief Remap an axis to another (0b00 = x, 0b01 = y, 0b10 = z)
+ * @param x Axis to remap x to
+ * @param y Axis to remap y to
+ * @param z Axis to remap z to
+ */
 void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z);
 
+/**
+ * @brief Change the sign for an axis (0 = positive, 1 = negative)
+ * @param x Sign for x axis
+ * @param y Sign for y axis
+ * @param z Sign for z axis
+ */
 void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z);
 
-
+/**
+ * @brief Resets the axis and sign maps to default values
+ */
 void BNO055_ResetRemaps(void);
 
 #endif

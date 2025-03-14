@@ -382,6 +382,12 @@ void BNO055_SetAccOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, &z);
 }
 
+void BNO055_ReadLinearAccels(int* x, int* y, int* z){
+    *x = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_X_LSB_ADDR, 0);
+    *y = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Y_LSB_ADDR, 0);
+    *z = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Z_LSB_ADDR, 0);
+}
+
 
 /**
  * @brief Set the units
@@ -390,7 +396,7 @@ void BNO055_SetAccOffsets(int x, int y, int z){
  * @param e Euler angle units (0b0 = deg, 0b1 = rad)
  * @param t Temperature units (0b0 = C, 0b1 = F)
  */
-void BNO055_SetUints(uint8_t a, uint8_t g, uint8_t e, uint8_t t){
+void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t){
     uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4;
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
 }
@@ -402,7 +408,7 @@ void BNO055_SetUints(uint8_t a, uint8_t g, uint8_t e, uint8_t t){
  * @param z Axis to remap z to
  */
 void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
-    uint8_t remaps = x & 0x3 | (y & 0x3)<<2 | (z & 0x3)<<4;
+    uint8_t remaps = (x & 0x3) | (y & 0x3)<<2 | (z & 0x3)<<4;
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, remaps);
 }
 
@@ -412,8 +418,8 @@ void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
  * @param y Sign for y axis
  * @param z Sign for z axis
  */
-void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
-    uint8_t signs = z & 0x1 | (y & 0x1)<<1 | (x & 0x1)<<2;
+void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z){
+    uint8_t signs = (z & 0x1) | (y & 0x1)<<1 | (x & 0x1)<<2;
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, signs);
 }
 
