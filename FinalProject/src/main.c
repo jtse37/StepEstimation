@@ -7,6 +7,7 @@
 #include <timers.h>
 #include <Oled.h>
 #include <PositionTracking.h>
+#include <StepEstimation.h>
 
 #define TIMESTEP 10
 
@@ -59,8 +60,8 @@ int main(void) {
     BNO055_Calibrate();
 
 
-
-    PositionTracking_Init();
+    StepEstimation_Calibrate();
+    //PositionTracking_Init();
 
     float roll, pitch, yaw;
     float posX, posY, posZ;
@@ -73,7 +74,10 @@ int main(void) {
             yaw = BNO055_ReadEulerYaw()/16.0;
             printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
-            PositionTracking_IntegratePosition(TIMESTEP/1000.0);
+            StepEstimation_TrackPosition();
+            StepEstimation_getAllPositions(&posX, &posY, &posZ);
+            printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ)
+            //PositionTracking_IntegratePosition(TIMESTEP/1000.0);
 
             //PositionTracking_getAllPositions(&posX, &posY, &posZ);
             //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
