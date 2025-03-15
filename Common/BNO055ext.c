@@ -286,7 +286,7 @@ void BNO055_Calibrate(void){
     uint8_t mag = status & 0b00000011;
 
 
-    while(sys != 3 | gyro!=3 || acc!=3 || mag!=3){
+    while(status != 0xff){
         status = BNO055_ReadCalStatus();
         sys = (status & 0b11000000) >> 6;
         gyro = (status & 0b00110000) >> 4;

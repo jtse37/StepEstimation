@@ -334,7 +334,7 @@
      byteReturn = I2C_WriteReg(
          BNO055_ADDRESS_A,
          BNO055_OPR_MODE_ADDR,
-         OPERATION_MODE_NDOF
+         OPERATION_MODE_AMG
      );
      DelayMicros(30000);
      return byteReturn;
