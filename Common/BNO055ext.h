@@ -16,7 +16,7 @@ int8_t BNO055_InitInMode(uint8_t mode, uint8_t units);
 uint8_t BNO055_SetMode(uint8_t mode);
 
 /**
- * @brief Prints the calibration variables 
+ * @brief Prints the calibration variables
  */
 void BNO055_printCalibrationVars(void);
 
@@ -61,6 +61,10 @@ void BNO055_SetAccRadius(int norm);
 void BNO055_SetGyroOffsets(int x, int y, int z);
 void BNO055_SetMagOffsets(int x, int y, int z);
 void BNO055_SetAccOffsets(int x, int y, int z);
+
+int BNO055_ReadLinearAccelX(void);
+int BNO055_ReadLinearAccelY(void);
+int BNO055_ReadLinearAccelZ(void);
 
 void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 

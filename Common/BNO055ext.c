@@ -1,16 +1,16 @@
-/** 
+/**
  * @file    BNO055ext.c
 
  * @author  Alexander Rochelle
  * @author  James Tse
- * 
+ *
  * @date   2025-03
  */
 
 #include <stdio.h>
 #include <I2C.h>
-#include <BNO055.h> 
-#include <BNO055ext.h> 
+#include <BNO055.h>
+#include <BNO055ext.h>
 #include <timers.h>
 #include <Board.h>
 
@@ -229,12 +229,12 @@ int8_t BNO055_InitInMode(uint8_t mode, uint8_t units){
 
     unsigned char byteReturn;
     // Delaying to ensure that successive programs do not glitch the sensor.
-    DelayMicros(1000000); 
-    
+    DelayMicros(1000000);
+
     // Reset the device to allow for device reflashing without communication
     // breakdowns (they're always the same )':).
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
-    DelayMicros(1000000); 
+    DelayMicros(1000000);
 
     // Read chip ID to verify sensor connection.
     byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
@@ -243,7 +243,7 @@ int8_t BNO055_InitInMode(uint8_t mode, uint8_t units){
     }
 
     /**
-     * Default state is in CONFIG_MODE. This is the only mode in which all the 
+     * Default state is in CONFIG_MODE. This is the only mode in which all the
      * writable register map entries can be changed. (Exceptions from this rule
      * are the interrupt registers (INT and INT_MSK) and the operation mode
      * register (OPR_MODE), which can be modified in any operation mode.)
@@ -284,7 +284,7 @@ void BNO055_Calibrate(void){
     uint8_t gyro = (status & 0b00110000) >> 4;
     uint8_t acc = (status & 0b00001100) >> 2;
     uint8_t mag = status & 0b00000011;
-    
+
 
     while(sys != 3 | gyro!=3 || acc!=3 || mag!=3){
         status = BNO055_ReadCalStatus();
@@ -424,18 +424,28 @@ void BNO055_SetAccRadius(int norm){
 
 void BNO055_SetGyroOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, &z);
 }
 void BNO055_SetMagOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, &z);
 }
 void BNO055_SetAccOffsets(int x, int y, int z){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, &y); 
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, &y);
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, &z);
+}
+
+int BNO055_ReadLinearAccelX(void) {
+    return I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_X_LSB_ADDR, 0);
+}
+int BNO055_ReadLinearAccelY(void) {
+    return I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Y_LSB_ADDR, 0);
+}
+int BNO055_ReadLinearAccelZ(void) {
+    return I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Z_LSB_ADDR, 0);
 }
 
 void BNO055_ReadLinearAccels(int* x, int* y, int* z){
