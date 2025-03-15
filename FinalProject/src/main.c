@@ -83,10 +83,14 @@ int main(void) {
 
     BNO055_Calibrate();
 
+    //High Threshold: 4.617000
+    //Low Threshold: -3.784000
+
     while(buttons_state()==0xf);
 
 
-    // StepEstimation_Calibrate();
+    StepEstimation_Calibrate();
+    //StepEstimation_Init(4.617, -3.784);
     PositionTracking_Init();
 
     float roll, pitch, yaw;
@@ -100,10 +104,10 @@ int main(void) {
             yaw = BNO055_ReadEulerYaw()/16.0;
            // printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
-            // StepEstimation_TrackPosition();
-            // StepEstimation_getAllPositions(&posX, &posY, &posZ);
-            // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ)
-            PositionTracking_IntegratePosition(TIMESTEP/1000.0);
+            StepEstimation_TrackPosition();
+            StepEstimation_getAllPositions(&posX, &posY, &posZ);
+            printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
+            //PositionTracking_IntegratePosition(TIMESTEP/1000.0);
 
             // PositionTracking_getAllPositions(&posX, &posY, &posZ);
             // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);

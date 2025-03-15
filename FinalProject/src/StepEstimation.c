@@ -61,8 +61,8 @@ void StepEstimation_Calibrate() {
     }
     // maybe attempt to find step length or just get measure on your own
 
-    stepHighThreshold *= .9; //set high threshold to some percent of highest val seen
-    stepLowThreshold *= 1.1; //set high threshold above some percent of lowest val seen ->potential issue if lowest is negative
+    stepHighThreshold *= .7; //set high threshold to some percent of highest val seen
+    stepLowThreshold += fabs(stepLowThreshold) * 0.3; //set high threshold above some percent of lowest val seen ->potential issue if lowest is negative
 
     printf("High Threshold: %f\nLow Threshold: %f\n", stepHighThreshold, stepLowThreshold);
 }
