@@ -73,7 +73,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
-        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; // assuming units are mg rn this converts to m/s^2
+        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; 
 
     }
     //printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", linAccel[0], linAccel[1], linAccel[2]);
@@ -108,9 +108,9 @@ void PositionTracking_IntegratePosition(float timestep) {
     // zVelocity += result[2] * timestep;
     // zPos += zVelocity * timestep;
 
-    //printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", rawLinAccel[0]/100.0, rawLinAccel[1]/100.0, rawLinAccel[2]/100.0,
-    //                                                                 BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
-    //                                                                 xPos, yPos, zPos);
+    printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", rawLinAccel[0]/100.0, rawLinAccel[1]/100.0, rawLinAccel[2]/100.0,
+                                                                    BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
+                                                                    xPos, yPos, zPos);
 
     return;
 }

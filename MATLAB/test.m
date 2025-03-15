@@ -5,18 +5,27 @@ clc
 dT = (1/100); 
 
 
-biasData = csvread("still.csv");
+% biasData = csvread("still.csv");
 
-AbiasData = [biasData(:,1) biasData(:,2) biasData(:,3)];
+% AbiasData = [biasData(:,1) biasData(:,2) biasData(:,3)];
 
-Abias = mean(AbiasData)
+% Abias = mean(AbiasData)
+
+% for i = 1:100
+%     Abias = mean(AbiasData)
+% end
 
 % data = csvread("still.csv");
-data = csvread("rect_norotate.csv");
-% data = csvread("rect_rot.csv");
+data = csvread("orientation_check.csv");
+% data = csvread("rect_norotate_2.csv");
 
 A = [data(:,1) data(:,2) data(:,3)];
 Arot = A;
+Abias = 0;
+for i = 1:100
+    Abias = Abias + A(i,:);
+end
+Abias/100
 
 A = A - Abias;
 

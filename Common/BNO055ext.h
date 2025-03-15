@@ -43,26 +43,26 @@ int BNO055_ReadGyroOffsetX(void);
 int BNO055_ReadGyroOffsetY(void);
 int BNO055_ReadGyroOffsetZ(void);
 
-void BNO055_ReadGyroOffsets(int* x, int* y, int* z);
+void BNO055_ReadGyroOffsets(int16_t* x, int16_t* y, int16_t* z);
 
 int BNO055_ReadMagOffsetX(void);
 int BNO055_ReadMagOffsetY(void);
 int BNO055_ReadMagOffsetZ(void);
 
-void BNO055_ReadMagOffsets(int* x, int* y, int* z);
+void BNO055_ReadMagOffsets(int16_t* x, int16_t* y, int16_t* z);
 
 int BNO055_ReadAccOffsetX(void);
 int BNO055_ReadAccOffsetY(void);
 int BNO055_ReadAccOffsetZ(void);
 
-void BNO055_ReadAccOffsets(int* x, int* y, int* z);
+void BNO055_ReadAccOffsets(int16_t* x, int16_t* y, int16_t* z);
 
-void BNO055_SetMagRadius(int norm);
-void BNO055_SetAccRadius(int norm);
+void BNO055_SetMagRadius(int16_t norm);
+void BNO055_SetAccRadius(int16_t norm);
 
-void BNO055_SetGyroOffsets(int x, int y, int z);
-void BNO055_SetMagOffsets(int x, int y, int z);
-void BNO055_SetAccOffsets(int x, int y, int z);
+void BNO055_SetGyroOffsets(int16_t x, int16_t y, int16_t z);
+void BNO055_SetMagOffsets(int16_t x, int16_t y, int16_t z);
+void BNO055_SetAccOffsets(int16_t x, int16_t y, int16_t z);
 
 int BNO055_ReadLinearAccelX(void);
 int BNO055_ReadLinearAccelY(void);

@@ -107,18 +107,20 @@ The wiring diagram for this lab was quite simple as the lab only focused on the 
 \pagebreak
 \section{Project Design}
 \subsection{I2C Library Modification}
-The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library was created for this purpose. 
+The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file. 
 
 
 \subsection{BNO055 Library Extension}
 Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. 
 
 
-From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. 
+From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in. 
 
 
 \subsection{Calibration Procedure}
 The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables needed to save the calibration data. This is printed out with the variable type and semicolon so the block can simply be copied for later use.
+
+The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope is fully calibrate, usually a few seconds. After that, move the sensor around like doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. 
 
 
 

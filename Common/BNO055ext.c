@@ -209,6 +209,8 @@ static enum{
     BNO055_GYR_AM_THRES = 0x1E,
     BNO055_GYR_AM_SET = 0x1F
 } BNO055_P1_REGISTERS;
+
+
 extern void DelayMicros();
 
 /** BNO055 power settings */
