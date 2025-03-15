@@ -28,9 +28,9 @@ float posZ = 0;
 void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
-    psi = (BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
+    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
     theta = (BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
-    phi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
+    phi = 0; //(BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
