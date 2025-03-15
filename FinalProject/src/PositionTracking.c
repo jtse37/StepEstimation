@@ -1,6 +1,7 @@
 //assumes linear acceleration is in mg
 //assumes angles are in degrees
 
+#include <Board.h>
 #include <PositionTracking.h>
 #include <MatrixMath.h>
 #include <stdlib.h>
@@ -25,9 +26,9 @@ float zPos = 0;
 void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
-    phi = (BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
-    theta = (BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
-    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
+    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;//(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
+    theta = 0;//(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
+    phi = 0; //(BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; <-wrong
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
@@ -73,11 +74,12 @@ void PositionTracking_IntegratePosition(float timestep) {
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
-        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; 
+        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; //this is m/s^2
 
     }
     //printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", linAccel[0], linAccel[1], linAccel[2]);
 
+    linAccel[2] = 0;
     float result[DIM];
     MatrixVectorMultiply(rot, linAccel, result);
 
