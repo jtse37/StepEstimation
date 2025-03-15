@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <BNO055.h>
+#include <BNO055ext.h>
 #include <I2C.h>
 #include <math.h>
 
@@ -82,21 +83,34 @@ void PositionTracking_IntegratePosition(float timestep) {
 
     //printf("Rot Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", result[0], result[1], result[2]);
 
-    if ( (result[0] < -0.15) || (0.15 < result[0]) ) {
-        printf("x %3.4f\n", result[0]);
+    if ( (result[0] < -0.2) || (0.2 < result[0]) ) {
+        //printf("x %3.4f\n", result[0]);
         xVelocity += result[0] * timestep;
         xPos += xVelocity * timestep;
     }
     if ( (result[1] < -0.2) || (0.2 < result[1]) ) {
-        printf("y %3.4f\n", result[1]);
+        //printf("y %3.4f\n", result[1]);
         yVelocity += result[1] * timestep;
         yPos += yVelocity * timestep;
     }
-    if ( (result[2] < -0.15) || (0.15 < result[2]) ) {
-        printf("z %3.4f\n", result[2]);
+    if ( (result[2] < -0.2) || (0.2 < result[2]) ) {
+        //printf("z %3.4f\n", result[2]);
         zVelocity += result[2] * timestep;
         zPos += zVelocity * timestep;
     }
+
+    // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", xPos, yPos, zPos);
+
+    // xVelocity += result[0] * timestep;
+    // xPos += xVelocity * timestep;
+    // yVelocity += result[1] * timestep;
+    // yPos += yVelocity * timestep;
+    // zVelocity += result[2] * timestep;
+    // zPos += zVelocity * timestep;
+
+    //printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", rawLinAccel[0]/100.0, rawLinAccel[1]/100.0, rawLinAccel[2]/100.0,
+    //                                                                 BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
+    //                                                                 xPos, yPos, zPos);
 
     return;
 }
