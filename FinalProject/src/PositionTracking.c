@@ -1,6 +1,6 @@
 //assumes linear acceleration is in mg
 //assumes angles are in degrees
-
+#include <Board.h>
 #include <PositionTracking.h>
 #include <MatrixMath.h>
 #include <stdlib.h>
@@ -73,7 +73,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
-        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; // assuming units are mg rn this converts to m/s^2
+        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; //  this is m/s^2
 
     }
     //printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", linAccel[0], linAccel[1], linAccel[2]);
@@ -83,18 +83,18 @@ void PositionTracking_IntegratePosition(float timestep) {
 
     //printf("Rot Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", result[0], result[1], result[2]);
 
-    if ( (result[0] < -0.2) || (0.2 < result[0]) ) {
-        //printf("x %3.4f\n", result[0]);
+    if ( (result[0] < -0.25) || (0.25 < result[0]) ) {
+        printf("x %3.4f\n", result[0]);
         xVelocity += result[0] * timestep;
         xPos += xVelocity * timestep;
     }
-    if ( (result[1] < -0.2) || (0.2 < result[1]) ) {
-        //printf("y %3.4f\n", result[1]);
+    if ( (result[1] < -0.25) || (0.25 < result[1]) ) {
+        printf("y %3.4f\n", result[1]);
         yVelocity += result[1] * timestep;
         yPos += yVelocity * timestep;
     }
-    if ( (result[2] < -0.2) || (0.2 < result[2]) ) {
-        //printf("z %3.4f\n", result[2]);
+    if ( (result[2] < -0.25) || (0.25 < result[2]) ) {
+        printf("z %3.4f\n", result[2]);
         zVelocity += result[2] * timestep;
         zPos += zVelocity * timestep;
     }
@@ -109,8 +109,8 @@ void PositionTracking_IntegratePosition(float timestep) {
     // zPos += zVelocity * timestep;
 
     //printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", rawLinAccel[0]/100.0, rawLinAccel[1]/100.0, rawLinAccel[2]/100.0,
-    //                                                                 BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
-    //                                                                 xPos, yPos, zPos);
+    //                                                                BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
+    //                                                                xPos, yPos, zPos);
 
     return;
 }
