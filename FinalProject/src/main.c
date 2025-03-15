@@ -12,29 +12,29 @@
 
 #define TIMESTEP 10
 
-// int16_t MagRadius = 0x2e2;
-// int16_t AccRadius = 0x3e8;
-// int16_t GyroOffsetX = 0xfffd;
-// int16_t GyroOffsetY = 0xfffd;
-// int16_t GyroOffsetZ = 0x0;
-// int16_t AccOffsetX = 0xffd3;
-// int16_t AccOffsetY = 0x25;
-// int16_t AccOffsetZ = 0x7;
-// int16_t MagOffsetX = 0xfd9e;
-// int16_t MagOffsetY = 0xfd7c;
-// int16_t MagOffsetZ = 0x327;
-
-int16_t MagRadius = 0x268;
+int16_t MagRadius = 0x1b2;
 int16_t AccRadius = 0x3e8;
 int16_t GyroOffsetX = 0xfffe;
-int16_t GyroOffsetY = 0xffff;
-int16_t GyroOffsetZ = 0xfffe;
-int16_t AccOffsetX = 0xffdf;
-int16_t AccOffsetY = 0x9;
-int16_t AccOffsetZ = 0xffdf;
-int16_t MagOffsetX = 0xff72;
-int16_t MagOffsetY = 0x28;
-int16_t MagOffsetZ = 0xfe11;
+int16_t GyroOffsetY = 0xfffe;
+int16_t GyroOffsetZ = 0x0;
+int16_t AccOffsetX = 0xffe6;
+int16_t AccOffsetY = 0x11;
+int16_t AccOffsetZ = 0xffec;
+int16_t MagOffsetX = 0xfd9f;
+int16_t MagOffsetY = 0xfd71;
+int16_t MagOffsetZ = 0x327;
+
+// int16_t MagRadius = 0x268;
+// int16_t AccRadius = 0x3e8;
+// int16_t GyroOffsetX = 0xfffe;
+// int16_t GyroOffsetY = 0xffff;
+// int16_t GyroOffsetZ = 0xfffe;
+// int16_t AccOffsetX = 0xffdf;
+// int16_t AccOffsetY = 0x9;
+// int16_t AccOffsetZ = 0xffdf;
+// int16_t MagOffsetX = 0xff72;
+// int16_t MagOffsetY = 0x28;
+// int16_t MagOffsetZ = 0xfe11;
 
 
 
@@ -90,10 +90,10 @@ int main(void) {
     while(buttons_state()==0xf){
         time = TIMERS_GetMilliSeconds();
         if(time-lastTime >= TIMESTEP){
-            roll = BNO055_ReadEulerRoll()/16.0;
-            pitch = BNO055_ReadEulerPitch()/16.0;
-            yaw = BNO055_ReadEulerYaw()/16.0;
-           // printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
+            // roll = BNO055_ReadEulerRoll()/16.0;
+            // pitch = BNO055_ReadEulerPitch()/16.0;
+            // yaw = BNO055_ReadEulerYaw()/16.0;
+            //printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
             // StepEstimation_TrackPosition();
             // StepEstimation_getAllPositions(&posX, &posY, &posZ);

@@ -5,27 +5,22 @@ clc
 dT = (1/100); 
 
 
-% biasData = csvread("still.csv");
+biasData = csvread("still.csv");
 
-% AbiasData = [biasData(:,1) biasData(:,2) biasData(:,3)];
+AbiasData = [biasData(:,1) biasData(:,2) biasData(:,3)];
 
-% Abias = mean(AbiasData)
-
-% for i = 1:100
-%     Abias = mean(AbiasData)
-% end
+Abias = mean(AbiasData)
 
 % data = csvread("still.csv");
-data = csvread("orientation_check.csv");
-% data = csvread("rect_norotate_2.csv");
+% data = csvread("orientation_check.csv");
+data = csvread("rect_norotate_3.csv");
 
 A = [data(:,1) data(:,2) data(:,3)];
 Arot = A;
-Abias = 0;
-for i = 1:100
-    Abias = Abias + A(i,:);
-end
-Abias/100
+% for i = 1:100
+%     Abias = Abias + A(i,:);
+% end
+% Abias/100
 
 A = A - Abias;
 
@@ -35,9 +30,9 @@ E = E  * pi / 180.0;
 P = [data(:,7) data(:,8) data(:,9)];
 
 for i = 1:length(A(:,1))
-    phi = deg2rad(E(i,3));
+    phi = deg2rad(E(i,1));
     theta = deg2rad(E(i,2));
-    psi = deg2rad(E(i,1));
+    psi = deg2rad(E(i,3));
 
     R = [cos(theta) * cos(psi), cos(theta) * sin(psi), -sin(theta),
     sin(phi) * sin(theta) * cos(psi) - cos(phi) * sin(psi), sin(phi) * sin(theta) * sin(psi) + cos(phi) * cos(psi), sin(phi) * cos(theta),
@@ -65,7 +60,7 @@ plot(t, V(:,1))
 hold on
 plot(t, V(:,2))
 plot(t, V(:,3))
-
+legend("x", "y", "z")
 
 Pos = cumtrapz(dT, V, 1);
 
