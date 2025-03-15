@@ -59,18 +59,22 @@ unsigned char I2C_WriteReg(unsigned char I2CAddress, unsigned char deviceRegiste
 int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian);
 
 
-/** I2C_WriteInt(I2CAddress, deviceRegisterAddress, data)
+/** I2C_WriteInt(I2CAddress, deviceRegisterAddress, data, isBigEndian)
  *
- * Writes two sequential registers to build a 16-bit value.
+ * Writes two sequential registers to build a 16-bit value. isBigEndian dictates
+ * whether the first bits are either the high or low bits of the value.
  *
  * @param   I2CAddress              (unsigned char) 7-bit address of I2C device
  *                                                  wished to interact with.
  * @param   deviceRegisterAddress   (unsigned char) 8-bit address of register on
  *                                                  device.
- * @param   data                    (void*)         pointer to data
+ * @param   data                    (uint16_t)      Data wished to be written to
+ *                                                  register.
+ * @param   isBigEndian             (char)  Boolean determining if device is big
+ *                                          or little endian.
  * @return                          (unsigned char) [SUCCESS, ERROR]
  */
-unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegisterAddress, void* data);
+unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegisterAddress, uint16_t data, char isBigEndian);
 
 
 #endif

@@ -302,28 +302,33 @@ void BNO055_Calibrate(void){
 }
 
 void BNO055_printCalibrationVars(void){
-    int x=0, y=0, z=0;
+    uint16_t x=0, y=0, z=0;
 
-    printf("\n\nPlease copy and past the following variables into your program:\n\n");
+    printf("\n\nPlease copy and paste the following variables into your program:\n\n");
 
-    printf("int MagRadius = 0x%x;\n", BNO055_ReadMagRadius());
-    printf("int AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
+    printf("int16_t MagRadius = 0x%x;\n", BNO055_ReadMagRadius());
+    printf("int16_t AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
 
     BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("int GyroOffsetX = 0x%x;\n", x);
-    printf("int GyroOffsetY = 0x%x;\n", y);
-    printf("int GyroOffsetZ = 0x%x;\n", z);
+    printf("int16_t GyroOffsetX = 0x%x;\n", x);
+    printf("int16_t GyroOffsetY = 0x%x;\n", y);
+    printf("int16_t GyroOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("int AccOffsetX = 0x%x;\n", x);
-    printf("int AccOffsetY = 0x%x;\n", y);
-    printf("int AccOffsetZ = 0x%x;\n", z);
+    printf("int16_t AccOffsetX = 0x%x;\n", x);
+    printf("int16_t AccOffsetY = 0x%x;\n", y);
+    printf("int16_t AccOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("int MagOffsetX = 0x%x;\n", x);
-    printf("int MagOffsetY = 0x%x;\n", y);
-    printf("int MagOffsetZ = 0x%x;\n", z);
+    printf("int16_t MagOffsetX = 0x%x;\n", x);
+    printf("int16_t MagOffsetY = 0x%x;\n", y);
+    printf("int16_t MagOffsetZ = 0x%x;\n", z);
     printf("\n\n");
+}
+
+void BNO055_POST(void){
+    uint8_t res = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_SELFTEST_RESULT_ADDR);
+    printf("POST result: 0x%x\n\n", res);
 }
 
 
@@ -396,49 +401,49 @@ int BNO055_ReadAccOffsetZ(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, 0));
 }
 
-void BNO055_ReadGyroOffsets(int* x, int* y, int* z){
+void BNO055_ReadGyroOffsets(int16_t* x, int16_t* y, int16_t* z){
     *x = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, 0);
     *y = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, 0);
     *z = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, 0);
 }
-void BNO055_ReadMagOffsets(int* x, int* y, int* z){
+void BNO055_ReadMagOffsets(int16_t* x, int16_t* y, int16_t* z){
     *x = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, 0);
     *y = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, 0);
     *z = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, 0);
 }
-void BNO055_ReadAccOffsets(int* x, int* y, int* z){
+void BNO055_ReadAccOffsets(int16_t* x, int16_t* y, int16_t* z){
     *x = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, 0);
     *y = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, 0);
     *z = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, 0);
 }
 
 
-void BNO055_SetMagRadius(int norm){
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_RADIUS_LSB_ADDR, &norm);
+void BNO055_SetMagRadius(int16_t norm){
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_RADIUS_LSB_ADDR, norm, 0);
 }
-void BNO055_SetAccRadius(int norm){
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_RADIUS_LSB_ADDR, &norm);
-}
-
-
-
-void BNO055_SetGyroOffsets(int x, int y, int z){
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, &y); 
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, &z);
-}
-void BNO055_SetMagOffsets(int x, int y, int z){
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, &y); 
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, &z);
-}
-void BNO055_SetAccOffsets(int x, int y, int z){
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, &x);
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, &y); 
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, &z);
+void BNO055_SetAccRadius(int16_t norm){
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_RADIUS_LSB_ADDR, norm, 0);
 }
 
-void BNO055_ReadLinearAccels(int* x, int* y, int* z){
+
+
+void BNO055_SetGyroOffsets(int16_t x, int16_t y, int16_t z){
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, x, 0);
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, z, 0);
+}
+void BNO055_SetMagOffsets(int16_t x, int16_t y, int16_t z){
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, x, 0);
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, z, 0);
+}
+void BNO055_SetAccOffsets(int16_t x, int16_t y, int16_t z){
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, x, 0);
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, z, 0);
+}
+
+void BNO055_ReadLinearAccels(int16_t* x, int16_t* y, int16_t* z){
     *x = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_X_LSB_ADDR, 0);
     *y = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Y_LSB_ADDR, 0);
     *z = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Z_LSB_ADDR, 0);
@@ -489,3 +494,12 @@ void BNO055_ResetRemaps(void){
 }
 
 
+void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration){
+    uint8_t intConfig = (duration & 0x3) | (axis & 0x7)<<2;
+    if(I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR) == 0x00){
+        I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
+    }
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_INT_SETTINGS, intConfig);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_AM_THRES, threshold);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
+}

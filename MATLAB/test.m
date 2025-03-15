@@ -11,16 +11,17 @@ AbiasData = [biasData(:,1) biasData(:,2) biasData(:,3)];
 
 Abias = mean(AbiasData)
 
-data = csvread("still.csv");
-% data = csvread("rect_norotate.csv");
+% data = csvread("still.csv");
+data = csvread("rect_norotate.csv");
 % data = csvread("rect_rot.csv");
 
 A = [data(:,1) data(:,2) data(:,3)];
 Arot = A;
 
-A = A - Abias
+A = A - Abias;
 
 E = [data(:,4) data(:,5) data(:,6)];
+E = E  * pi / 180.0;
 
 P = [data(:,7) data(:,8) data(:,9)];
 

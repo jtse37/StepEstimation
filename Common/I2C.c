@@ -176,23 +176,40 @@ int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian){
 }
 
 
-/** I2C_WriteInt(I2CAddress, deviceRegisterAddress, data)
+
+/** I2C_WriteInt(I2CAddress, deviceRegisterAddress, data, isBigEndian)
  *
- * Writes two sequential registers to build a 16-bit value.
+ * Writes two sequential registers to build a 16-bit value. isBigEndian dictates
+ * whether the first bits are either the high or low bits of the value.
  *
  * @param   I2CAddress              (unsigned char) 7-bit address of I2C device
  *                                                  wished to interact with.
  * @param   deviceRegisterAddress   (unsigned char) 8-bit address of register on
  *                                                  device.
- * @param   data                    (void*)         pointer to data
+ * @param   data                    (uint16_t)      Data wished to be written to
+ *                                                  register.
+ * @param   isBigEndian             (char)  Boolean determining if device is big
+ *                                          or little endian.
  * @return                          (unsigned char) [SUCCESS, ERROR]
  */
-unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegisterAddress, void* data){
+ unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegisterAddress, uint16_t data, char isBigEndian){
     HAL_StatusTypeDef ret;
     I2CAddress = I2CAddress << 1; // Use 8-bit address.
 
-    data = (uint8_t*)data;
-    ret = HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress, I2C_MEMADD_SIZE_8BIT, data, 2, HAL_MAX_DELAY);
+    uint8_t dataLSB;
+    uint8_t dataMSB;
+
+    if(isBigEndian){
+        dataMSB = data & 0x00FF;
+        dataLSB = (data & 0xFF00)>>8;
+    }else{
+        dataLSB = data & 0x00FF;
+        dataMSB = (data & 0xFF00)>>8;
+    }
+    ret |= HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress, I2C_MEMADD_SIZE_8BIT, &dataLSB, 1, HAL_MAX_DELAY);
+
+    ret |= HAL_I2C_Mem_Write(&hi2c2, I2CAddress, deviceRegisterAddress + 1, I2C_MEMADD_SIZE_8BIT, &dataMSB, 1, HAL_MAX_DELAY);
+
     if (ret != HAL_OK)
     {
         printf("I2C Tx Error on write data\r\n");
@@ -201,3 +218,4 @@ unsigned char I2C_WriteInt(unsigned char I2CAddress, unsigned char deviceRegiste
 
     return SUCCESS;   
 }
+

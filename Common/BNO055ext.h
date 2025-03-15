@@ -25,6 +25,8 @@ void BNO055_printCalibrationVars(void);
  */
 void BNO055_Calibrate(void);
 
+void BNO055_POST(void);
+
 
 // void BNO055_LoadCalibrationVars(int MagRadius, int AccRadius);
 
@@ -94,5 +96,9 @@ void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z);
  * @brief Resets the axis and sign maps to default values
  */
 void BNO055_ResetRemaps(void);
+
+
+
+void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration);
 
 #endif
