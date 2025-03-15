@@ -73,11 +73,7 @@ int main(void) {
             yaw = BNO055_ReadEulerYaw()/16.0;
             printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
-<<<<<<< HEAD
             PositionTracking_IntegratePosition(TIMESTEP/1000.0);
-=======
-            // PositionTracking_IntegratePosition(TIMESTEP/1000);
->>>>>>> 5a65f2f21fbfe032de464f72884549172a79db18
 
             //PositionTracking_getAllPositions(&posX, &posY, &posZ);
             //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
