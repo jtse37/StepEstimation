@@ -182,33 +182,34 @@ static enum{
     MAG_RADIUS_MSB_ADDR = 0X6A
 } BNO055_P0_REGISTERS;
 
-// static enum{
-//     /* PAGE1 REGISTER DEFINITION START*/
-//     /*sensor configurations*/
-//     BNO055_ACC_CONFIG = 0x08,
-//     BNO055_MAG_CONFIG = 0x09,
-//     BNO055_GYR_CONFIG_0 = 0x0A,
-//     BNO055_GYR_CONFIG_1 = 0x0B,
-//     BNO055_ACC_SLEEP_CONFIG = 0x0C,
-//     BNO055_GYR_SLEEP_CONFIG = 0x0D,
-//     BNO055_INT_MSK = 0x0F,
-//     BNO055_INT_EN = 0x10,
-//     BNO055_ACC_AM_THRES = 0x11,
-//     BNO055_ACC_INT_SETTINGS = 0x12,
-//     BNO055_ACC_HG_DURATION = 0x13,
-//     BNO055_ACC_HG_THRES = 0x14,
-//     BNO055_ACC_NM_THRES = 0x15,
-//     BNO055_ACC_NM_SET = 0x16,
-//     BNO055_GYR_INT_SETTINGS = 0x17,
-//     BNO055_GYR_HR_X_SET = 0x18,
-//     BNO055_GYR_DUR_X = 0x19,
-//     BNO055_GYR_HR_Y_SET = 0x1A,
-//     BNO055_GYR_DUR_Y = 0x1B,
-//     BNO055_GYR_HR_Z_SET = 0x1C,
-//     BNO055_GYR_DUR_Z = 0x1D,
-//     BNO055_GYR_AM_THRES = 0x1E,
-//     BNO055_GYR_AM_SET = 0x1F
-// } BNO055_P1_REGISTERS;
+static enum{
+    /* PAGE1 REGISTER DEFINITION START*/
+    /*sensor configurations*/
+    BNO055_ACC_CONFIG = 0x08,
+    BNO055_MAG_CONFIG = 0x09,
+    BNO055_GYR_CONFIG_0 = 0x0A,
+    BNO055_GYR_CONFIG_1 = 0x0B,
+    BNO055_ACC_SLEEP_CONFIG = 0x0C,
+    BNO055_GYR_SLEEP_CONFIG = 0x0D,
+    BNO055_INT_MSK = 0x0F,
+    BNO055_INT_EN = 0x10,
+    BNO055_ACC_AM_THRES = 0x11,
+    BNO055_ACC_INT_SETTINGS = 0x12,
+    BNO055_ACC_HG_DURATION = 0x13,
+    BNO055_ACC_HG_THRES = 0x14,
+    BNO055_ACC_NM_THRES = 0x15,
+    BNO055_ACC_NM_SET = 0x16,
+    BNO055_GYR_INT_SETTINGS = 0x17,
+    BNO055_GYR_HR_X_SET = 0x18,
+    BNO055_GYR_DUR_X = 0x19,
+    BNO055_GYR_HR_Y_SET = 0x1A,
+    BNO055_GYR_DUR_Y = 0x1B,
+    BNO055_GYR_HR_Z_SET = 0x1C,
+    BNO055_GYR_DUR_Z = 0x1D,
+    BNO055_GYR_AM_THRES = 0x1E,
+    BNO055_GYR_AM_SET = 0x1F
+} BNO055_P1_REGISTERS;
+extern void DelayMicros();
 
 /** BNO055 power settings */
 static enum{
@@ -218,25 +219,80 @@ static enum{
 } BNO055_powermode;
 
 
+int8_t BNO055_InitInMode(uint8_t mode, uint8_t units){
+    BOARD_Init(); // Initialize board and printf functionality.
+    TIMER_Init(); // Initialize timer module for delay functions.
+    if (I2C_Init() != SUCCESS){
+        printf("I2C initialization error\r\n");
+        return ERROR;
+    }
+
+    unsigned char byteReturn;
+    // Delaying to ensure that successive programs do not glitch the sensor.
+    DelayMicros(1000000); 
+    
+    // Reset the device to allow for device reflashing without communication
+    // breakdowns (they're always the same )':).
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
+    DelayMicros(1000000); 
+
+    // Read chip ID to verify sensor connection.
+    byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
+    if (byteReturn != BNO055_ID){
+        return ERROR;
+    }
+
+    /**
+     * Default state is in CONFIG_MODE. This is the only mode in which all the 
+     * writable register map entries can be changed. (Exceptions from this rule
+     * are the interrupt registers (INT and INT_MSK) and the operation mode
+     * register (OPR_MODE), which can be modified in any operation mode.)
+     */
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, OPERATION_MODE_CONFIG);
+    // Delay between changing op modes > 19 msec.
+    DelayMicros(25000);
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PWR_MODE_ADDR, POWER_MODE_NORMAL);
+    // Set the register page to page 1.
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
+    // Config gyro for 250 dps.
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_GYR_CONFIG_0, GYRO_CONFIG_PARAMS_0);
+    // Config accelerometer to +/- 2g.
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_CONFIG, ACC_CONFIG_PARAMS);
+    // Set the register page to page 0.
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
+    // Set units.
+    DelayMicros(20000);
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
+    // Set operation mode to AMG.
+    byteReturn = I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, mode);
+    DelayMicros(30000);
+    return byteReturn;
+
+}
+
 
 uint8_t BNO055_SetMode(uint8_t mode){
     uint8_t currentMode = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR);
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_OPR_MODE_ADDR, mode);
+    DelayMicros(30000);
     return currentMode;
 }
 
 void BNO055_Calibrate(void){
     uint8_t status = BNO055_ReadCalStatus();
-    uint8_t gyro = (status & 0b00110000)>>4;
-    uint8_t acc = (status & 0b00001100)>>2;
+    uint8_t sys = (status & 0b11000000) >> 6;
+    uint8_t gyro = (status & 0b00110000) >> 4;
+    uint8_t acc = (status & 0b00001100) >> 2;
     uint8_t mag = status & 0b00000011;
+    
 
-    while(gyro!=3 || acc!=3 || mag!=3){
+    while(sys != 3 | gyro!=3 || acc!=3 || mag!=3){
         status = BNO055_ReadCalStatus();
-        gyro = (status & 0b00110000)>>4;
-        acc = (status & 0b00001100)>>2;
+        sys = (status & 0b11000000) >> 6;
+        gyro = (status & 0b00110000) >> 4;
+        acc = (status & 0b00001100) >> 2;
         mag = status & 0b00000011;
-        printf("gyro: %d\tacc: %d\tmag: %d\n", gyro, acc, mag);
+        printf("sys: %d\tgyro: %d\tacc: %d\tmag: %d\n", sys, gyro, acc, mag);
     }
     uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
 
@@ -248,25 +304,25 @@ void BNO055_Calibrate(void){
 void BNO055_printCalibrationVars(void){
     int x=0, y=0, z=0;
 
-    printf("\\nPlease copy and past the following variables into your program:\n\n");
+    printf("\n\nPlease copy and past the following variables into your program:\n\n");
 
     printf("int MagRadius = 0x%x;\n", BNO055_ReadMagRadius());
-    printf("AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
+    printf("int AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
 
     BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("GyroOffsetX = 0x%x;\n", x);
-    printf("GyroOffsetY = 0x%x;\n", y);
-    printf("GyroOffsetZ = 0x%x;\n", z);
+    printf("int GyroOffsetX = 0x%x;\n", x);
+    printf("int GyroOffsetY = 0x%x;\n", y);
+    printf("int GyroOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("AccOffsetX = 0x%x;\n", x);
-    printf("AccOffsetY = 0x%x;\n", y);
-    printf("AccOffsetZ = 0x%x;\n", z);
+    printf("int AccOffsetX = 0x%x;\n", x);
+    printf("int AccOffsetY = 0x%x;\n", y);
+    printf("int AccOffsetZ = 0x%x;\n", z);
 
     BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("MagOffsetX = 0x%x;\n", x);
-    printf("MagOffsetY = 0x%x;\n", y);
-    printf("MagOffsetZ = 0x%x;\n", z);
+    printf("int MagOffsetX = 0x%x;\n", x);
+    printf("int MagOffsetY = 0x%x;\n", y);
+    printf("int MagOffsetZ = 0x%x;\n", z);
     printf("\n\n");
 }
 
@@ -391,13 +447,14 @@ void BNO055_ReadLinearAccels(int* x, int* y, int* z){
 
 /**
  * @brief Set the units
- * @param a Accelerometer units (0b0 = m/s^2, 0b1 = mg)
- * @param g Gyroscope units (0b0 = deg/s, 0b1 = rad/s)
- * @param e Euler angle units (0b0 = deg, 0b1 = rad)
- * @param t Temperature units (0b0 = C, 0b1 = F)
+ * @param a Accelerometer units (0 = m/s^2, 1 = mg)
+ * @param g Gyroscope units (0 = deg/s, 1 = rad/s)
+ * @param e Euler angle units (0 = deg, 1 = rad)
+ * @param t Temperature units (0 = C, 1 = F)
+ * @param o Orientation mode (0 = windows, 1 = android)
  */
-void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t){
-    uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4;
+void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t, uint8_t o){
+    uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4 | (o&0x1)<<7;
     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
 }
 
