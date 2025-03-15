@@ -5,6 +5,9 @@
 
 #include <BNO055.h>
 
+
+int8_t BNO055_InitInMode(uint8_t mode, uint8_t units);
+
 /**
  * @brief Changes the BNO055 to a different mode
  * @param mode new mode to set
@@ -63,12 +66,13 @@ void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 
 /**
  * @brief Set the units
- * @param a Accelerometer units (0b0 = m/s^2, 0b1 = mg)
- * @param g Gyroscope units (0b0 = deg/s, 0b1 = rad/s)
- * @param e Euler angle units (0b0 = deg, 0b1 = rad)
- * @param t Temperature units (0b0 = C, 0b1 = F)
+ * @param a Accelerometer units (0 = m/s^2, 1 = mg)
+ * @param g Gyroscope units (0 = deg/s, 1 = rad/s)
+ * @param e Euler angle units (0 = deg, 1 = rad)
+ * @param t Temperature units (0 = C, 1 = F)
+ * @param o Orientation mode (0 = windows, 1 = android)
  */
-void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t);
+void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t, uint8_t o);
 
 /**
  * @brief Remap an axis to another (0b00 = x, 0b01 = y, 0b10 = z)
