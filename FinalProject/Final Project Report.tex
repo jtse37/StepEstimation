@@ -106,12 +106,19 @@ The wiring diagram for this lab was quite simple as the lab only focused on the 
 
 \pagebreak
 \section{Project Design}
-\subsection{Library Functions}
+\subsection{I2C Library Modification}
 The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library was created for this purpose. 
 
 
+\subsection{BNO055 Library Extension}
+Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. 
+
+
+From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. 
+
+
 \subsection{Calibration Procedure}
-Storing the calibration data in eeprom was considered but upon further research, the stm32f4 does not have an eeprom. It just has flash memory. There is a way to make the flash memory act like an eeprom but this can get very complicated. Instead, the calibration section was designed to print out the variables needed to save the calibration data. 
+The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables needed to save the calibration data. This is printed out with the variable type and semicolon so the block can simply be copied for later use.
 
 
 
@@ -120,6 +127,9 @@ During the development of the position tracking program, we found an updated cop
 
 \pagebreak
 \section{Conclusion}
+One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section fo the code that was completely unrelated tot he calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project. 
+
+One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident. 
 
 
 \end{document}
