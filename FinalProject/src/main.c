@@ -91,7 +91,7 @@ int main(void) {
     //High Threshold: 5.187000
     //Low Threshold: -2.555000
     //StepEstimation_Calibrate();
-    StepEstimation_Init(5.187000 , -2.555000);
+    StepEstimation_Init(2 , -2);
     PositionTracking_Init();
 
     float roll, pitch, yaw;
@@ -107,8 +107,9 @@ int main(void) {
 
             StepEstimation_TrackPosition();
             StepEstimation_getAllPositions(&posX, &posY, &posZ);
-            printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
-            //PositionTracking_IntegratePosition(TIMESTEP/1000.0);
+            //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
+            printf("%3.4f,%3.4f,%3.4f,", posX, posY, posZ);
+            PositionTracking_IntegratePosition(TIMESTEP/1000.0);
 
             // PositionTracking_getAllPositions(&posX, &posY, &posZ);
             // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
