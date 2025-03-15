@@ -13,7 +13,8 @@
 #endif
 
 // 6 ft male approx step length in meters
-#define STEP 0.758952
+//#define STEP 0.758952
+#define STEP 0.73152
 
 float stepVector[DIM] = {STEP, 0, 0};
 
@@ -48,7 +49,7 @@ void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
 
 void StepEstimation_Calibrate() {
     BUTTONS_Init();
-    while ((buttons_state() & 0x0001) == 0b0) { //button 1 pressed
+    while ((buttons_state() & 0x0001) != 0b0) { //button 1 pressed
         float temp = BNO055_ReadLinearAccelZ() / 100.0;
         if (temp < stepLowThreshold) {
             stepLowThreshold = temp;
@@ -56,6 +57,7 @@ void StepEstimation_Calibrate() {
         if (temp > stepHighThreshold) {
             stepHighThreshold = temp;
         }
+        printf("High Threshold temp: %f\nLow Threshold temp: %f\n", stepHighThreshold, stepLowThreshold);
     }
     // maybe attempt to find step length or just get measure on your own
 

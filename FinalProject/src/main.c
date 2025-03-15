@@ -12,18 +12,22 @@
 
 #define TIMESTEP 10
 
-// int16_t MagRadius = 0x2e2;
-// int16_t AccRadius = 0x3e8;
-// int16_t GyroOffsetX = 0xfffd;
-// int16_t GyroOffsetY = 0xfffd;
-// int16_t GyroOffsetZ = 0x0;
-// int16_t AccOffsetX = 0xffd3;
-// int16_t AccOffsetY = 0x25;
-// int16_t AccOffsetZ = 0x7;
-// int16_t MagOffsetX = 0xfd9e;
-// int16_t MagOffsetY = 0xfd7c;
-// int16_t MagOffsetZ = 0x327;
+//#define ALEX
 
+#ifdef ALEX
+int16_t MagRadius = 0x2e2;
+int16_t AccRadius = 0x3e8;
+int16_t GyroOffsetX = 0xfffd;
+int16_t GyroOffsetY = 0xfffd;
+int16_t GyroOffsetZ = 0x0;
+int16_t AccOffsetX = 0xffd3;
+int16_t AccOffsetY = 0x25;
+int16_t AccOffsetZ = 0x7;
+int16_t MagOffsetX = 0xfd9e;
+int16_t MagOffsetY = 0xfd7c;
+int16_t MagOffsetZ = 0x327;
+
+#else
 int16_t MagRadius = 0x268;
 int16_t AccRadius = 0x3e8;
 int16_t GyroOffsetX = 0xfffe;
@@ -35,6 +39,7 @@ int16_t AccOffsetZ = 0xffdf;
 int16_t MagOffsetX = 0xff72;
 int16_t MagOffsetY = 0x28;
 int16_t MagOffsetZ = 0xfe11;
+#endif
 
 
 

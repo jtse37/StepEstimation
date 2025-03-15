@@ -1,6 +1,7 @@
 //assumes linear acceleration is in mg
 //assumes angles are in degrees
 
+#include <Board.h>
 #include <PositionTracking.h>
 #include <MatrixMath.h>
 #include <stdlib.h>
@@ -73,7 +74,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
-        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; 
+        linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; //this is m/s^2
 
     }
     //printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", linAccel[0], linAccel[1], linAccel[2]);
