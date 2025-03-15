@@ -83,14 +83,15 @@ int main(void) {
 
     BNO055_Calibrate();
 
-    //High Threshold: 4.617000
-    //Low Threshold: -3.784000
-
     while(buttons_state()==0xf);
 
 
-    StepEstimation_Calibrate();
-    //StepEstimation_Init(4.617, -3.784);
+    //High Threshold: 3.416000
+    //Low Threshold: -2.373000
+    //High Threshold: 5.187000
+    //Low Threshold: -2.555000
+    //StepEstimation_Calibrate();
+    StepEstimation_Init(5.187000 , -2.555000);
     PositionTracking_Init();
 
     float roll, pitch, yaw;

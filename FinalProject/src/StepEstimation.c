@@ -29,7 +29,7 @@ void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
     psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
-    theta = (BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
+    theta = 0;//(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
     phi = 0; //(BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
@@ -49,7 +49,7 @@ void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
 
 void StepEstimation_Calibrate() {
     BUTTONS_Init();
-    while ((buttons_state() & 0x0001) != 0b0) { //button 1 pressed
+    while ((buttons_state() & 0b0001) != 0b0) { //button 1 pressed
         float temp = BNO055_ReadLinearAccelZ() / 100.0;
         if (temp < stepLowThreshold) {
             stepLowThreshold = temp;
@@ -65,6 +65,9 @@ void StepEstimation_Calibrate() {
     stepLowThreshold += fabs(stepLowThreshold) * 0.3; //set high threshold above some percent of lowest val seen ->potential issue if lowest is negative
 
     printf("High Threshold: %f\nLow Threshold: %f\n", stepHighThreshold, stepLowThreshold);
+    while ((buttons_state() & 0b0010) != 0b0) {
+        printf("High Threshold: %f\nLow Threshold: %f\n", stepHighThreshold, stepLowThreshold);
+    }
 }
 
 void StepEstimation_Init(float high, float low) {
