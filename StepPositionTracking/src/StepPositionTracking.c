@@ -17,24 +17,24 @@
 //#define STEP 0.758952
 #define STEP 0.73152
 
-float stepVector[DIM] = {STEP, 0, 0};
+static float stepVector[DIM] = {STEP, 0, 0};
 
-float stepHighThreshold = -1/0.0; //set threshold -infinity
-float stepLowThreshold = 1/0.0; //set threshold +infinity
+static float stepHighThreshold = -1/0.0; //set threshold -infinity
+static float stepLowThreshold = 1/0.0; //set threshold +infinity
 
-//#define LINEAR_BIAS_SAMPLES 100
-//float linearBias[DIM];
+#define LINEAR_BIAS_SAMPLES 100
+static float linearBias[DIM];
 
-float currAcceleration[DIM];
-float currVelocity[DIM];
-float currPosition[DIM];
+static float currAcceleration[DIM];
+static float currVelocity[DIM];
+static float currPosition[DIM];
 
-float rot[DIM][DIM];
+static float rot[DIM][DIM];
 
-float currTime = 0;
-float lastStepTime = 0;
+static float currTime = 0;
+static float lastStepTime = 0;
 
-void StepPosition_GenerateRotationMatrix() {
+static void GenerateRotationMatrix() {
     float psi, theta, phi;
 
     psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
@@ -91,7 +91,6 @@ void StepPositionTracking_Init(float high, float low) {
     //maybe take a step length?
 
     //shouldn't need bias if rate limiting with acceleration
-    /*
     int x,y,z;
     for (int i = 0; i < LINEAR_BIAS_SAMPLES; i++) {
         BNO055_ReadLinearAccels(&x, &y, &z);
@@ -100,7 +99,7 @@ void StepPositionTracking_Init(float high, float low) {
         linearBias[2] += (z * 1.0) / LINEAR_BIAS_SAMPLES;
         HAL_Delay(10);
     }
-        */
+
 
     for (int i = 0; i < DIM; i++) {
         currAcceleration[i] = 0;
@@ -110,9 +109,7 @@ void StepPositionTracking_Init(float high, float low) {
 }
 
 int state = 0; //state 0 -> wait for step high // state 1 ->wat for step low
-uint8_t StepPositionTracking_TrackPosition(void) {
-    uint8_t step_update = 0;
-
+void StepPositionTracking_TrackPosition(void) {
     float result[DIM];
     float tempVelocity[DIM];
 
@@ -132,7 +129,6 @@ uint8_t StepPositionTracking_TrackPosition(void) {
 
             lastStepTime = currTime;
             state = 1;
-            step_update = 1;
         }
         break;
     case 1:
@@ -142,8 +138,6 @@ uint8_t StepPositionTracking_TrackPosition(void) {
     default:
         break;
     }
-
-    return step_update;
 }
 
 void StepPositionTracking_DoIntegration(float timestep) {
