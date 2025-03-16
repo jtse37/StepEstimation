@@ -1,5 +1,5 @@
-\documentclass[12pt]{article}
-\usepackage[margin=2.5cm]{geometry}
+\documentclass[12pt]{report}
+\usepackage[margin=30mm]{geometry}
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{siunitx}
@@ -85,8 +85,15 @@
 	\tableofcontents
 \end{titlepage}
 
-\section{Overview}
+\chapter{Introduction}
 
+
+
+\chapter{Background}
+
+
+
+\chapter{Implementation}
 \par\bigskip\noindent
 Parts Used:
 \begin{itemize}
@@ -135,13 +142,15 @@ Parts Used:
 
 The wiring diagram for this lab was quite simple as the lab only focused on the BNO055. All we needed to do was connect four pins from the STM32 to four terminals of the BNO055 breakout. The BNO055 was powered with 3.3 Volts from pin 60 and grounded by pin 63. The SCL terminal was connected to the SCL pin of the STM32 which is pin 61 and the SDA terminal was connected to the SDA pin which is pin 62.
 
-\pagebreak
-\section{Project Design}
-\subsection{I2C Library Modification}
+
+
+
+
+\section{I2C Library Modification}
 The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file. 
 
 
-\subsection{BNO055 Library Extension}
+\section{BNO055 Library Extension}
 Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. 
 
 
@@ -149,24 +158,35 @@ From extensive testing, it was discovered that the magnetometer calibration woul
 
 
 \subsection{Calibration Procedure}
-The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables needed to save the calibration data. This is printed out with the variable type and semicolon so the block can simply be copied for later use.
+The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables and function call needed to save and load the calibration data. The variables are printed out with the type and semicolon so the block can simply be copied for later use.
 
-The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope is fully calibrate, usually a few seconds. After that, move the sensor around like doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. The accelerometer can be a bit harder to get right. Leave the sensor flat for a few second and then slowly rotate the sensor up to \qty{90}{\degree}. Since the gravity vector is just straight down, rotating around the z axis does not achieve much. Leave the sensor in this new orientation for a few seconds, and then slowly rotate it back to the flat orientation. Do this a few times but change the axis you rotate about. Sometimes the accelerometer calibrates quickly and some times it does not. The system orientation has no set calibration procedure. It seems to prefer being left alone for a few seconds but slowly moving the sensor around until a full calibration is achieved has worked a few times. After all parameters have been calibrated, the calibration function will print out a block of variables to include in the code. These variables need to be loaded into the sensor at start up for future use. 
+The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope is fully calibrate, usually a few seconds. After that, move the sensor around like doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. The accelerometer can be a bit harder to get right. Leave the sensor flat for a few second and then slowly rotate the sensor up to \qty{90}{\degree}. Since the gravity vector is just straight down, rotating around the z axis does not achieve much. Leave the sensor in this new orientation for a few seconds, and then slowly rotate it back to the flat orientation. Do this a few times but change the axis you rotate about. Sometimes the accelerometer calibrates quickly and some times it does not. The system orientation can be calibrated like the magnetometer by doing motions similar to a tumble test or figure-eights. This is what the datasheet recommends however, sometimes the sensor would only calibrate the orientation if it was stationary. After all parameters have been calibrated, the calibration function will print out a block of variables to include in the code. The calibration function also prints the function call needed to load the calibration values into the registers.
 
-To make loading the calibration values easier, a function was made to load all of them. the \texttt{BNO055\_LoadCalibrationVars} function takes the block of variables printed out from the calibration process and loaded them into the registers for the sensor. 
+To make loading the calibration values easier, a function was made to load all of them. the \texttt{BNO055\_LoadCalibrationVars} function takes the block of variables printed out from the calibration process and loaded them into the registers for the sensor. Coupled with the variables that the calibration function prints out, the following function call will load the calibration values.
 
 \begin{lstlisting}[style=mystyle]
 	BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);
 \end{lstlisting}
 
 
+Usually, the calibration values will qualify as a full calibration for the accelerometer, gyroscope, and magnetometer. The system calibration can not be bypassed when using a fusion mode that provides absolute orientation. 
 
-\subsection{Position Tracking}
+
+\section{Position Tracking}
+
+\subsubsection{Double Integration}
 During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path. 
 
-\pagebreak
-\section{Conclusion}
+\subsubsection{Step Estimation}
+
+\chapter{Evaluation}
+\chapter{Discussion and Conclusion}
+\section{Problems}
 One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section fo the code that was completely unrelated tot he calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project. 
+
+\section{Limitations}
+
+\section{Future Development}
 
 One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident. 
 
