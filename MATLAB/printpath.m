@@ -2,24 +2,23 @@ close all
 clear all
 clc
 
-ang = deg2rad(6-12.7);
+ang = deg2rad(6-12.7); %rotation of room from magnetic north
 
-room = [0, 0; 0, 26; 28, 26; 28, 0; 0, 0] * 0.3048;
+room = [0, 0; 0, 26; 28, 26; 28, 0; 0, 0] * 0.3048; %room coordinates in feet and then converted to meters
 
-R = [cos(ang), -sin(ang); sin(ang), cos(ang)];
+R = [cos(ang), -sin(ang); sin(ang), cos(ang)]; %rotation matrix
 
-room = R*room';
+room = (R*room')'; %rotate room coordinates
 
-room = room'
-
+%create lines with many points between coordinates. Using complex numbers to represent 2d space
 a = linspace(room(1,1)+room(1,2)*1i, room(2,1)+room(2,2)*1i, 100);
 b = linspace(room(2,1)+room(2,2)*1i, room(3,1)+room(3,2)*1i, 100);
 c = linspace(room(3,1)+room(3,2)*1i, room(4,1)+room(4,2)*1i, 100);
 d = linspace(room(4,1)+room(4,2)*1i, room(5,1)+room(5,2)*1i, 100);
 
-rect = [a b c d];
+rect = [a b c d]; %combine lines into rectangle
 
-rect = [real(rect); imag(rect)];
+rect = [real(rect); imag(rect)]; %split lines back into real coordinates 
 rect = rect';
 
 
@@ -28,14 +27,16 @@ rect = rect';
 % data = csvread("rect1.csv");
 data = csvread("rect2.csv");
 
-data = unique(data, 'rows', 'stable')
+data = unique(data, 'rows', 'stable'); %remove duplicated data points. Speeds up search
 
+%plot estimation and true path
 figure(1)
 plot(data(:,1), data(:,2), ".");
 hold on;
 plot(rect(:,1), rect(:,2), "-")
 axis equal;
 
+%calculate deviation from true path
 for i=1:length(data(:,1))
     dist(i) = 100000;
     for j=1:length(rect(:,1))
@@ -45,6 +46,7 @@ for i=1:length(data(:,1))
         end
     end
 end
-dist
+
+%plot deviation for each step. 
 figure(2)
 plot(dist);
