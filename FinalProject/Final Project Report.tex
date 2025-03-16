@@ -25,21 +25,21 @@
 
 \lstdefinestyle{mystyle}{
 	language=C,
-    backgroundcolor=\color{backcolour},   
+    backgroundcolor=\color{backcolour},
     commentstyle=\color{codegreen},
     keywordstyle=\color{magenta},
     numberstyle=\tiny\color{codegray},
     stringstyle=\color{codepurple},
     basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    % numbers=left,                    
-    % numbersep=5pt,                  
-    showspaces=false,                
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    % numbers=left,
+    % numbersep=5pt,
+    showspaces=false,
     showstringspaces=false,
-    showtabs=false,                  
+    showtabs=false,
     tabsize=2,
 	morekeywords={BNO055_LoadCalibrationVars}
 }
@@ -147,14 +147,14 @@ The wiring diagram for this lab was quite simple as the lab only focused on the 
 
 
 \section{I2C Library Modification}
-The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file. 
+The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file.
 
 
 \section{BNO055 Library Extension}
-Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. 
+Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library.
 
 
-From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in. 
+From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in.
 
 
 \subsection{Calibration Procedure}
@@ -169,27 +169,49 @@ To make loading the calibration values easier, a function was made to load all o
 \end{lstlisting}
 
 
-Usually, the calibration values will qualify as a full calibration for the accelerometer, gyroscope, and magnetometer. The system calibration can not be bypassed when using a fusion mode that provides absolute orientation. 
+Usually, the calibration values will qualify as a full calibration for the accelerometer, gyroscope, and magnetometer. The system calibration can not be bypassed when using a fusion mode that provides absolute orientation.
 
 
 \section{Position Tracking}
 
+As proof that the bno055ext library works, We decided to attempt to do position tracking using only the BNO055 without any gps assistance as the BNO055 can keep track of linear acceleration and euler angles when using the NDOF fusion mode. Our main idea was to use the euler angles spit out from the IMU to create a DCM that rotates sensor body linear acceleration of the IMU into NED coordinates. These NED adjusted accelerations would then be numerically integrated to get the velocity of the sensor, and then the velocity would be integrated again to get a change in position.
+In practice however, we quickly learned that the IMU is way too noisy to properly do position tracking as even small amounts of drift in the sensor quickly blast off to sensor readings that put us hundreds of meters from our starting position, even when stationary.
+**add terminal screenshot of shitty noisy readings**
+Indeed, after some brief research and a look at the latest revision of the BNO055 data sheet (ver 1.8), we quickly found that even the manufacturers of the BNO055 do not recommend purely integrating over the accelerations recovered from the sensor.
+**screenshot of the warning to not use lin accel**
+
+As we didn’t just want to quit our efforts in position tracking here, we went back to the drawing board to try and figure out ways to deal with the IMU’s noise. The first and easiest steps were to follow some of the procedures done in lab 3. We took a small sample of 100 linear acceleration readings over a single second and averaged the readings to use as a bias on our sensor. This helped to reduce the noise by a little, but the readings were still quite noisy and integrating over these readings still put us meters away within seconds despite still being stationary.
+
+The next idea that we had was to introduce a deadband over our acceleration readings. If a certain acceleration was within a certain threshold, we simply discarded the reading instead of integrating over it. This helped resolve our issues with moving while still stationary, but we still received quite a lot of noise while we were moving around.
+
+**retake matlab of our movements for deadband position tracking**
+**discuss the readings**
+
+As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, and he told us that if our current ideas didn’t work it wouldn't be worth trying to fix our implementations as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts.
+
 \subsubsection{Double Integration}
-During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path. 
+During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
 
 \subsubsection{Step Estimation}
 
 \chapter{Evaluation}
 \chapter{Discussion and Conclusion}
 \section{Problems}
-One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section fo the code that was completely unrelated tot he calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project. 
+One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section fo the code that was completely unrelated tot he calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project.
 
 \section{Limitations}
 
 \section{Future Development}
 
-One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident. 
+One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident.
 
+\section{Conclusion}
+
+Overall, I believe the project is fairly successful, we definitely created the libraries necessary to use any of the fusion modes from the BNO055 and although double integration over a position didn't work, we did look into another method that is somewhat accurate. The position tracking aspect was fairly interesting overall although stressful as we had to reconvene over how to continue once we discovered that issue. The project was engaging but not necessarily fun. It was kind of stressful, but when stuff worked it was awesome. We celebrated after we successfully tracked walking a rectangle around the room. Doesn't sound very fun on paper but that was the most happiness I've felt in a long time.
+Overall, the work was definitely equally distributed and I don't think either of us have issues with the work distribution. Beyond me working on position tracking and Alexander working on the library, we both frequently contacted the other over various issues and logistical issues we would run into. We would also pitch in and adjust the code for both parts of our project, it's just that our main focuses were those previously mentioned parts.
+I wouldn't necessarily do anything differently for this particular project of creating a library and doing position tracking using the library. If I were to do something differently, it would be to do something a little more interesting than just the library, making something physical/tangible instead, as to what this would be I do not know. The other change would be to start earlier such that we had more time to look into different methods of position tracking beyond the two methods we tried. I had an idea for a way to combine both methods that we ended up not having enough time to figure out.
+Alexander and I briefly discussed how the final project, at least for the proposal needed to be quantitatively assessed to determine a successful project. Although it makes sense to measure some projects with how accurate they are, for a project like ours which is more about exploring uses for the BNO055, it is harder to quantify success besides how accurate we are to a known position. In addition given the noise of the sensor it would be hard to just say we need x% accuracy to be successful because it isn't necessarily practical. It is also hard to quantifiably assess a library because it either works or it doesn't.
+I would also have appreciated being supplied with recent revisions of sensor datasheets. While these are easily googleable, it just makes sense to provide the most up to date revisions.
 
 
 
