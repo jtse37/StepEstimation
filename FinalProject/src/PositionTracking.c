@@ -15,6 +15,8 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+//#define THREE_DIM
+
 float xVelocity = 0;
 float yVelocity = 0;
 float zVelocity = 0;
@@ -27,8 +29,13 @@ void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
     psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
-    theta = 0; //(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
-    phi = 0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
+    #ifdef THREE_DIM
+        theta = (BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
+        phi = (BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
+    #else
+        theta = 0;
+        phi = 0;
+    #endif
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
@@ -75,11 +82,14 @@ void PositionTracking_IntegratePosition(float timestep) {
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
         linAccel[i] = (rawLinAccel[i] - linearBias[i])/100.0; //this is m/s^2
+        //linAccel[i] = rawLinAccel[i] / 100.0;
 
     }
     //printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", linAccel[0], linAccel[1], linAccel[2]);
 
+    #ifndef THREE_DIM
     linAccel[2] = 0;
+    #endif
     float result[DIM];
     MatrixVectorMultiply(rot, linAccel, result);
 
@@ -95,11 +105,13 @@ void PositionTracking_IntegratePosition(float timestep) {
         yVelocity += result[1] * timestep;
         yPos += yVelocity * timestep;
     }
+    #ifdef THREE_DIM
     if ( (result[2] < -0.2) || (0.2 < result[2]) ) {
         //printf("z %3.4f\n", result[2]);
         zVelocity += result[2] * timestep;
         zPos += zVelocity * timestep;
     }
+    #endif
 
     // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", xPos, yPos, zPos);
 
@@ -110,7 +122,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     // zVelocity += result[2] * timestep;
     // zPos += zVelocity * timestep;
 
-    printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", linAccel[0]/100.0, linAccel[1]/100.0, linAccel[2]/100.0,
+    printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", linAccel[0], linAccel[1], linAccel[2],
                                                                     BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
                                                                     xPos, yPos, zPos);
 

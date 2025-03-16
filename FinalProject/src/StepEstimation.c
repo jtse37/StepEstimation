@@ -65,9 +65,7 @@ void StepEstimation_Calibrate() {
     stepLowThreshold += fabs(stepLowThreshold) * 0.3; //set high threshold above some percent of lowest val seen ->potential issue if lowest is negative
 
     printf("High Threshold: %f\nLow Threshold: %f\n", stepHighThreshold, stepLowThreshold);
-    while ((buttons_state() & 0b0010) != 0b0) {
-        printf("High Threshold: %f\nLow Threshold: %f\n", stepHighThreshold, stepLowThreshold);
-    }
+    while ((buttons_state() & 0b0010) != 0b0);
 }
 
 void StepEstimation_Init(float high, float low) {

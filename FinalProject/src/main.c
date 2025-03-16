@@ -13,7 +13,7 @@
 #define TIMESTEP 10
 
 //#define EULER
-#define STEP
+#define STEPEST
 #define POSIT
 
 //#define ALEX
@@ -84,9 +84,16 @@ int main(void) {
     //Low Threshold: -2.373000
     //High Threshold: 5.187000
     //Low Threshold: -2.555000
+    #ifdef STEPEST
     //StepEstimation_Calibrate();
-    //StepEstimation_Init(2 , -2);
+    StepEstimation_Init(3.4 , -2);
+    #endif
+
+    #ifdef POSIT
     PositionTracking_Init();
+    #else
+    HAL_Delay(1000);
+    #endif
 
     float roll, pitch, yaw;
     float posX, posY, posZ;
@@ -99,19 +106,21 @@ int main(void) {
             pitch = BNO055_ReadEulerPitch()/16.0;
             yaw = BNO055_ReadEulerYaw()/16.0;
             printf("%3.4f %3.4f %3.4f\n", yaw, pitch, roll);
+            //printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
             #endif
 
-            //printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
+            #ifdef STEPEST
+            StepEstimation_TrackPosition();
+            StepEstimation_getAllPositions(&posX, &posY, &posZ);
+            // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
+            printf("%3.4f,%3.4f,%3.4f,", posX, posY, posZ);
+            #endif
 
-            // StepEstimation_TrackPosition();
-            // StepEstimation_getAllPositions(&posX, &posY, &posZ);
-            // //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
-            // printf("%3.4f,%3.4f,%3.4f\n", posX, posY, posZ);
+            #ifdef POSIT
             PositionTracking_IntegratePosition(TIMESTEP/1000.0);
-
             // PositionTracking_getAllPositions(&posX, &posY, &posZ);
             // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
-
+            #endif
             // printf("Velocity: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", PositionTracking_getXVelocity(), PositionTracking_getYVelocity(), PositionTracking_getZVelocity());
             // BNO055_ReadLinearAccels(&linAccelX, &linAccelY, &linAccelZ);
             // printf("Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", (linAccelX/ 100.0), (linAccelY/ 100.0) , (linAccelZ/ 100.0));
