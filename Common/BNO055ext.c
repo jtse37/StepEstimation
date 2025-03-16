@@ -304,7 +304,7 @@ void BNO055_Calibrate(void){
 }
 
 void BNO055_printCalibrationVars(void){
-    uint16_t x=0, y=0, z=0;
+    int16_t x=0, y=0, z=0;
 
     printf("\n\nCopy and paste the following variables into your program:\n\n");
 
@@ -321,7 +321,7 @@ void BNO055_printCalibrationVars(void){
     printf("\n");
 
     printf("Copy and paste the following line into your program somewhere after init but before calibration:\n\n");
-    printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n")
+    printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n");
 }
 
 void BNO055_POST(void){

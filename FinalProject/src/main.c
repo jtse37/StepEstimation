@@ -107,17 +107,17 @@ int main(void) {
     while(buttons_state()==0xf){
         time = TIMERS_GetMilliSeconds();
         if(time-lastTime >= TIMESTEP){
-            // roll = BNO055_ReadEulerRoll()/16.0;
-            // pitch = BNO055_ReadEulerPitch()/16.0;
-            // yaw = BNO055_ReadEulerYaw()/16.0;
-            // printf("%3.4f %3.4f %3.4f\n", yaw, pitch, roll);
+            roll = BNO055_ReadEulerRoll()/16.0;
+            pitch = BNO055_ReadEulerPitch()/16.0;
+            yaw = BNO055_ReadEulerYaw()/16.0;
+            printf("%3.4f %3.4f %3.4f\n", yaw, pitch, roll);
 
             //printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
-            StepEstimation_TrackPosition();
-            StepEstimation_getAllPositions(&posX, &posY, &posZ);
+            // StepEstimation_TrackPosition();
+            // StepEstimation_getAllPositions(&posX, &posY, &posZ);
             // //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
-            printf("%3.4f,%3.4f,%3.4f\n", posX, posY, posZ);
+            // printf("%3.4f,%3.4f,%3.4f\n", posX, posY, posZ);
             // PositionTracking_IntegratePosition(TIMESTEP/1000.0);
 
             // PositionTracking_getAllPositions(&posX, &posY, &posZ);
