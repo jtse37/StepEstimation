@@ -81,7 +81,7 @@ void BNO055_printCalibrationVars(void);
  * @param Acc Accelerometer offset calibration
  * @param Mag Magnetometer offset calibration
  */
-void BNO055_LoadCalibrationVars(int16_t Radius[], int16_t Gyro[], int16_t Acc[], int16_t Mag[]);
+void BNO055_LoadCalibrationVars(int16_t Radius[2], int16_t Gyro[3], int16_t Acc[3], int16_t Mag[3]);
 
 /**
  * @brief Read the calibrations status register
