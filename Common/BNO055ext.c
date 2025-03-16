@@ -211,7 +211,7 @@ static enum{
 } BNO055_P1_REGISTERS;
 
 
-extern void DelayMicros();
+extern void DelayMicros();// use function from original BNO055
 
 /** BNO055 power settings */
 static enum{
@@ -221,6 +221,12 @@ static enum{
 } BNO055_powermode;
 
 
+/**
+ * @brief Initialize BNO055 sensor in a certain mode and units
+ * @param mode Mode to start the sensor in
+ * @param units Units to start the sensor in
+ * @return [SUCCESS, ERROR]
+ */
 int8_t BNO055_InitInMode(uint8_t mode, uint8_t units){
     BOARD_Init(); // Initialize board and printf functionality.
     TIMER_Init(); // Initialize timer module for delay functions.
@@ -273,6 +279,14 @@ int8_t BNO055_InitInMode(uint8_t mode, uint8_t units){
 }
 
 /**
+ * @brief Print the results of the Power On Self Test (POST) 
+ */
+void BNO055_POST(void){
+    uint8_t res = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_SELFTEST_RESULT_ADDR);
+    printf("POST result: 0x%x\n\n", res);
+}
+
+/**
  * @brief Sets the mode for the BNO055 to operate in
  * @param mode The mode to set
  * @return The previous mode
@@ -283,7 +297,6 @@ uint8_t BNO055_SetMode(uint8_t mode){
     DelayMicros(30000);
     return currentMode;
 }
-
 
 /**
  * @brief Run the calibration procedure
@@ -311,41 +324,29 @@ void BNO055_Calibrate(void){
     BNO055_SetMode(currentMode);
 }
 
-
 /**
  * @brief Print the radius and offset calibration variables 
  */
 void BNO055_printCalibrationVars(void){
-    int16_t x=0, y=0, z=0;
+    int16_t offsets[3];
 
     printf("\n\nCopy and paste the following variables into your program:\n\n");
 
     printf("int16_t Radius[] = {0x%x, 0x%x};\n", BNO055_ReadMagRadius(), BNO055_ReadAccRadius());
 
-    BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("int16_t GyroOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
+    BNO055_ReadGyroOffsets(offsets);
+    printf("int16_t GyroOffsets[] = {0x%x, 0x%x, 0x%x};\n", offsets[0], offsets[1], offsets[2]);
 
-    BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("int16_t AccOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
+    BNO055_ReadAccOffsets(offsets);
+    printf("int16_t AccOffsets[] = {0x%x, 0x%x, 0x%x};\n", offsets[0], offsets[1], offsets[2]);
 
-    BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("int16_t MagOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
+    BNO055_ReadMagOffsets(offsets);
+    printf("int16_t MagOffsets[] = {0x%x, 0x%x, 0x%x};\n", offsets[0], offsets[1], offsets[2]);
     printf("\n");
 
     printf("Copy and paste the following line into your program somewhere after init but before calibration:\n\n");
     printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n");
 }
-
-
-/**
- * @brief Print the results of the Power On Self Test (POST) 
- */
-void BNO055_POST(void){
-    uint8_t res = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_SELFTEST_RESULT_ADDR);
-    printf("POST result: 0x%x\n\n", res);
-}
-
-
 
 /**
  * @brief Load the calibration variables into the BNO055 registers
@@ -367,30 +368,6 @@ void BNO055_LoadCalibrationVars(int16_t Radius[2], int16_t Gyro[3], int16_t Acc[
 }
 
 /**
- * @brief Reads raw Euler roll angle 
- * @return Raw Euler roll angle
- */
-int BNO055_ReadEulerRoll(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_R_LSB_ADDR, 0));
-}
-
-/**
- * @brief Reads raw Euler pitch angle 
- * @return Raw Euler pitch angle
- */
-int BNO055_ReadEulerPitch(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_P_LSB_ADDR, 0));
-}
-
-/**
- * @brief Reads raw Euler yaw angle 
- * @return Raw Euler yaw angle
- */
-int BNO055_ReadEulerYaw(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_H_LSB_ADDR, 0));
-}
-
-/**
  * @brief Read the calibrations status register
  * @return Calibration status
  */
@@ -398,89 +375,116 @@ uint8_t BNO055_ReadCalStatus(void){
     return (I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CALIB_STAT_ADDR));
 }
 
-
-
-
+/**
+ * @brief Reads magnetometer radius calibration
+ * @return Magnetometer radius
+ */
 int BNO055_ReadMagRadius(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, MAG_RADIUS_LSB_ADDR, 0));
 }
+
+/**
+ * @brief Reads accelerometer radius calibration
+ * @return Accelerometer radius
+ */
 int BNO055_ReadAccRadius(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, ACC_RADIUS_LSB_ADDR, 0));
 }
 
-int BNO055_ReadGyroOffsetX(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, 0));
-}
-int BNO055_ReadGyroOffsetY(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, 0));
-}
-int BNO055_ReadGyroOffsetZ(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, 0));
-}
-
-
-int BNO055_ReadMagOffsetX(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, 0));
-}
-int BNO055_ReadMagOffsetY(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, 0));
-}
-int BNO055_ReadMagOffsetZ(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, 0));
+/**
+ * @brief Read gyroscope offset calibration variables
+ * @param offset Array of x, y, z gyroscope offsets
+ */
+void BNO055_ReadGyroOffsets(int16_t offset[3]){
+    offset[0] = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, 0);
+    offset[1] = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, 0);
+    offset[2] = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, 0);
 }
 
-int BNO055_ReadAccOffsetX(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, 0));
-}
-int BNO055_ReadAccOffsetY(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, 0));
-}
-int BNO055_ReadAccOffsetZ(void){
-    return (I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, 0));
-}
-
-void BNO055_ReadGyroOffsets(int16_t* x, int16_t* y, int16_t* z){
-    *x = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, 0);
-    *y = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, 0);
-    *z = I2C_ReadInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, 0);
-}
-void BNO055_ReadMagOffsets(int16_t* x, int16_t* y, int16_t* z){
-    *x = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, 0);
-    *y = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, 0);
-    *z = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, 0);
-}
-void BNO055_ReadAccOffsets(int16_t* x, int16_t* y, int16_t* z){
-    *x = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, 0);
-    *y = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, 0);
-    *z = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, 0);
+/**
+ * @brief Read magnetometer offset calibration variables
+ * @param offset Array of x, y, z magnetometer offsets
+ */
+void BNO055_ReadMagOffsets(int16_t offset[3]){
+    offset[0] = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, 0);
+    offset[1] = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, 0);
+    offset[2] = I2C_ReadInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, 0);
 }
 
+/**
+ * @brief Read accelerometer offset calibration variables
+ * @param offset Array of x, y, z accelerometer offsets
+ */
+void BNO055_ReadAccOffsets(int16_t offset[3]){
+    offset[0] = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, 0);
+    offset[1] = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, 0);
+    offset[2] = I2C_ReadInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, 0);
+}
 
+/**
+ * @brief Set magnetometer radius calibration
+ */
 void BNO055_SetMagRadius(int16_t norm){
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_RADIUS_LSB_ADDR, norm, 0);
 }
+
+/**
+ * @brief Set accelerometer radius calibration
+ */
 void BNO055_SetAccRadius(int16_t norm){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_RADIUS_LSB_ADDR, norm, 0);
 }
 
-
-
+/**
+ * @brief Set gyroscope offset calibration registers
+ */
 void BNO055_SetGyroOffsets(int16_t offsets[3]){
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, offsets[0], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, offsets[1], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, offsets[2], 0);
 }
+
+/**
+ * @brief Set magnetometer offset calibration registers
+ */
 void BNO055_SetMagOffsets(int16_t offsets[3]){
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, offsets[0], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, offsets[1], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, offsets[2], 0);
 }
+
+/**
+ * @brief Set accelerometer offset calibration registers
+ */
 void BNO055_SetAccOffsets(int16_t offsets[3]){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, offsets[0], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, offsets[1], 0);
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, offsets[2], 0);
 }
 
+/**
+ * @brief Read raw Euler roll angle 
+ * @return Raw Euler roll angle
+ */
+int BNO055_ReadEulerRoll(void){
+    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_R_LSB_ADDR, 0));
+}
+
+/**
+ * @brief Read raw Euler pitch angle 
+ * @return Raw Euler pitch angle
+ */
+int BNO055_ReadEulerPitch(void){
+    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_P_LSB_ADDR, 0));
+}
+
+/**
+ * @brief Read raw Euler yaw angle 
+ * @return Raw Euler yaw angle
+ */
+int BNO055_ReadEulerYaw(void){
+    return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_H_LSB_ADDR, 0));
+}
 
 /**
  * @brief Read raw linear acceleration in the x axis
@@ -517,7 +521,6 @@ void BNO055_ReadLinearAccels(int* x, int* y, int* z){
     *y = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Y_LSB_ADDR, 0);
     *z = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_LINEAR_ACCEL_DATA_Z_LSB_ADDR, 0);
 }
-
 
 /**
  * @brief Set the units
