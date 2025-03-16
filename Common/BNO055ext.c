@@ -304,7 +304,7 @@ void BNO055_Calibrate(void){
 }
 
 void BNO055_printCalibrationVars(void){
-    uint16_t x=0, y=0, z=0;
+    int16_t x=0, y=0, z=0;
 
     printf("\n\nCopy and paste the following variables into your program:\n\n");
 
