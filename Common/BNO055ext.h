@@ -28,7 +28,7 @@ void BNO055_Calibrate(void);
 void BNO055_POST(void);
 
 
-// void BNO055_LoadCalibrationVars(int MagRadius, int AccRadius);
+void BNO055_LoadCalibrationVars(int16_t Radius[], int16_t Gyro[], int16_t Acc[], int16_t Mag[]);
 
 int BNO055_ReadEulerRoll(void);
 int BNO055_ReadEulerPitch(void);

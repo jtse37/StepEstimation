@@ -44,8 +44,12 @@ for i = 1:length(A(:,1))
 end
 
 t = 0:dT:(length(data(:,1))-1)*dT;
+% figure(1)
+% plot3(A(:,1), A(:,2), A(:,3), ".");
 figure(1)
-plot3(A(:,1), A(:,2), A(:,3), ".");
+plot(t, A(:,3), ".")
+
+legend("z")
 
 figure(2)
 plot3(Arot(:,1), Arot(:,2), Arot(:,3), ".");
@@ -70,3 +74,11 @@ plot3(Pos(:,1), Pos(:,2), Pos(:,3), ".");
 % hold on
 % plot(t, Pos(:,2))
 % plot(t, Pos(:,3))
+
+
+figure(6)
+plot(t, E(:,1)*180/pi)
+hold on
+plot(t, E(:,2)*180/pi)
+plot(t, E(:,3)*180/pi)
+legend("roll", "pitch", "yaw")
