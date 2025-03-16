@@ -76,11 +76,7 @@ int main(void) {
     // // BNO055_ResetRemaps();
     // // HAL_Delay(30);
 
-    // BNO055_SetMagRadius(MagRadius);
-    // BNO055_SetAccRadius(AccRadius);
-    // BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
-    // BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
-    // BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+
 
     BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);
 
