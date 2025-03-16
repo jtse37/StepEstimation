@@ -28,17 +28,29 @@ int16_t MagOffsetY = 0xfd7c;
 int16_t MagOffsetZ = 0x327;
 
 #else
-int16_t MagRadius = 0x268;
+// int16_t MagRadius = 0x268;
+// int16_t AccRadius = 0x3e8;
+// int16_t GyroOffsetX = 0xfffe;
+// int16_t GyroOffsetY = 0xffff;
+// int16_t GyroOffsetZ = 0xfffe;
+// int16_t AccOffsetX = 0xffdf;
+// int16_t AccOffsetY = 0x9;
+// int16_t AccOffsetZ = 0xffdf;
+// int16_t MagOffsetX = 0xff72;
+// int16_t MagOffsetY = 0x28;
+// int16_t MagOffsetZ = 0xfe11;
+
+int16_t MagRadius = 0x30d;
 int16_t AccRadius = 0x3e8;
-int16_t GyroOffsetX = 0xfffe;
-int16_t GyroOffsetY = 0xffff;
-int16_t GyroOffsetZ = 0xfffe;
-int16_t AccOffsetX = 0xffdf;
-int16_t AccOffsetY = 0x9;
-int16_t AccOffsetZ = 0xffdf;
-int16_t MagOffsetX = 0xff72;
-int16_t MagOffsetY = 0x28;
-int16_t MagOffsetZ = 0xfe11;
+int16_t GyroOffsetX = 0xfffd;
+int16_t GyroOffsetY = 0xfffc;
+int16_t GyroOffsetZ = 0x0;
+int16_t AccOffsetX = 0xffed;
+int16_t AccOffsetY = 0xfff9;
+int16_t AccOffsetZ = 0xffef;
+int16_t MagOffsetX = 0xfda4;
+int16_t MagOffsetY = 0xfd6f;
+int16_t MagOffsetZ = 0x32b;
 #endif
 
 
@@ -103,13 +115,15 @@ int main(void) {
             // roll = BNO055_ReadEulerRoll()/16.0;
             // pitch = BNO055_ReadEulerPitch()/16.0;
             // yaw = BNO055_ReadEulerYaw()/16.0;
+            // printf("%3.4f %3.4f %3.4f\n", yaw, pitch, roll);
+
             //printf("roll: %3.4f\tpitch: %3.4f\tyaw: %3.4f\n", roll, pitch, yaw);
 
             StepEstimation_TrackPosition();
             StepEstimation_getAllPositions(&posX, &posY, &posZ);
-            //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
-            printf("%3.4f,%3.4f,%3.4f,", posX, posY, posZ);
-            PositionTracking_IntegratePosition(TIMESTEP/1000.0);
+            // //printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
+            printf("%3.4f,%3.4f,%3.4f\n", posX, posY, posZ);
+            // PositionTracking_IntegratePosition(TIMESTEP/1000.0);
 
             // PositionTracking_getAllPositions(&posX, &posY, &posZ);
             // printf("posit: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", posX, posY, posZ);
