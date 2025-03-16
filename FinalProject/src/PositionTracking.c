@@ -26,9 +26,9 @@ float zPos = 0;
 void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
-    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;//(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
-    theta = 0;//(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
-    phi = 0; //(BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; <-wrong
+    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
+    theta = 0; //(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
+    phi = 0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
@@ -110,7 +110,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     // zVelocity += result[2] * timestep;
     // zPos += zVelocity * timestep;
 
-    printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", rawLinAccel[0]/100.0, rawLinAccel[1]/100.0, rawLinAccel[2]/100.0,
+    printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", linAccel[0]/100.0, linAccel[1]/100.0, linAccel[2]/100.0,
                                                                     BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
                                                                     xPos, yPos, zPos);
 
