@@ -34,7 +34,7 @@ int BNO055_ReadEulerRoll(void);
 int BNO055_ReadEulerPitch(void);
 int BNO055_ReadEulerYaw(void);
 
-int BNO055_ReadCalStatus(void);
+uint8_t BNO055_ReadCalStatus(void);
 
 int BNO055_ReadMagRadius(void);
 int BNO055_ReadAccRadius(void);
@@ -60,9 +60,9 @@ void BNO055_ReadAccOffsets(int16_t* x, int16_t* y, int16_t* z);
 void BNO055_SetMagRadius(int16_t norm);
 void BNO055_SetAccRadius(int16_t norm);
 
-void BNO055_SetGyroOffsets(int16_t x, int16_t y, int16_t z);
-void BNO055_SetMagOffsets(int16_t x, int16_t y, int16_t z);
-void BNO055_SetAccOffsets(int16_t x, int16_t y, int16_t z);
+void BNO055_SetGyroOffsets(int16_t offsets[3]);
+void BNO055_SetMagOffsets(int16_t offsets[3]);
+void BNO055_SetAccOffsets(int16_t offsets[3]);
 
 int BNO055_ReadLinearAccelX(void);
 int BNO055_ReadLinearAccelY(void);
@@ -100,7 +100,6 @@ void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z);
  * @brief Resets the axis and sign maps to default values
  */
 void BNO055_ResetRemaps(void);
-
 
 
 void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration);
