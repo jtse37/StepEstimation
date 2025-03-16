@@ -306,26 +306,22 @@ void BNO055_Calibrate(void){
 void BNO055_printCalibrationVars(void){
     uint16_t x=0, y=0, z=0;
 
-    printf("\n\nPlease copy and paste the following variables into your program:\n\n");
+    printf("\n\nCopy and paste the following variables into your program:\n\n");
 
-    printf("int16_t MagRadius = 0x%x;\n", BNO055_ReadMagRadius());
-    printf("int16_t AccRadius = 0x%x;\n", BNO055_ReadAccRadius());
+    printf("int16_t Radius[] = {0x%x, 0x%x};\n", BNO055_ReadMagRadius(), BNO055_ReadAccRadius());
 
     BNO055_ReadGyroOffsets(&x, &y, &z);
-    printf("int16_t GyroOffsetX = 0x%x;\n", x);
-    printf("int16_t GyroOffsetY = 0x%x;\n", y);
-    printf("int16_t GyroOffsetZ = 0x%x;\n", z);
+    printf("int16_t GyroOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
 
     BNO055_ReadAccOffsets(&x, &y, &z);
-    printf("int16_t AccOffsetX = 0x%x;\n", x);
-    printf("int16_t AccOffsetY = 0x%x;\n", y);
-    printf("int16_t AccOffsetZ = 0x%x;\n", z);
+    printf("int16_t AccOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
 
     BNO055_ReadMagOffsets(&x, &y, &z);
-    printf("int16_t MagOffsetX = 0x%x;\n", x);
-    printf("int16_t MagOffsetY = 0x%x;\n", y);
-    printf("int16_t MagOffsetZ = 0x%x;\n", z);
-    printf("\n\n");
+    printf("int16_t MagOffsets[] = {0x%x, 0x%x, 0x%x};\n", x, y, z);
+    printf("\n");
+
+    printf("Copy and paste the following line into your program somewhere after init but before calibration:\n\n");
+    printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n")
 }
 
 void BNO055_POST(void){
@@ -334,17 +330,17 @@ void BNO055_POST(void){
 }
 
 
-// void BNO055_LoadCalibrationVars(){
-//     BNO055_SetMode(OPERATION_MODE_CONFIG);
+void BNO055_LoadCalibrationVars(int16_t Radius[], int16_t Gyro[], int16_t Acc[], int16_t Mag[]){
+    uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
 
-//     BNO055_SetMagRadius(MagRadius);
-//     BNO055_SetAccRadius(AccRadius);
-//     BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
-//     BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
-//     BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+    BNO055_SetMagRadius(Radius[0]);
+    BNO055_SetAccRadius(Radius[1]);
+    BNO055_SetGyroOffsets(Gyro[0], Gyro[1], Gyro[2]);
+    BNO055_SetAccOffsets(Acc[0], Acc[1], Acc[2]);
+    BNO055_SetMagOffsets(Mag[0], Mag[1], Mag[2]);
 
-//     BNO055_SetMode(OPERATION_MODE_NDOF);
-//}
+    BNO055_SetMode(currentMode);
+}
 
 int BNO055_ReadEulerRoll(void){
     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_EULER_R_LSB_ADDR, 0));

@@ -14,7 +14,38 @@
 \usepackage{amsmath, mathtools}
 \usepackage{csvsimple}
 \usepackage{multicol}
-\usepackage{physics}
+\usepackage{listings}
+\usepackage{xcolor}
+% \usepackage{physics}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+	language=C,
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    % numbers=left,                    
+    % numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+	morekeywords={BNO055_LoadCalibrationVars}
+}
+
+% \lstset{style=mystyle}
+
 
 \ctikzset{amplifiers/fill=cyan!20}
 \pgfplotsset{compat=newest, table/search path = {data}}
@@ -120,7 +151,13 @@ From extensive testing, it was discovered that the magnetometer calibration woul
 \subsection{Calibration Procedure}
 The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables needed to save the calibration data. This is printed out with the variable type and semicolon so the block can simply be copied for later use.
 
-The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope is fully calibrate, usually a few seconds. After that, move the sensor around like doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. 
+The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope is fully calibrate, usually a few seconds. After that, move the sensor around like doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. The accelerometer can be a bit harder to get right. Leave the sensor flat for a few second and then slowly rotate the sensor up to \qty{90}{\degree}. Since the gravity vector is just straight down, rotating around the z axis does not achieve much. Leave the sensor in this new orientation for a few seconds, and then slowly rotate it back to the flat orientation. Do this a few times but change the axis you rotate about. Sometimes the accelerometer calibrates quickly and some times it does not. The system orientation has no set calibration procedure. It seems to prefer being left alone for a few seconds but slowly moving the sensor around until a full calibration is achieved has worked a few times. After all parameters have been calibrated, the calibration function will print out a block of variables to include in the code. These variables need to be loaded into the sensor at start up for future use. 
+
+To make loading the calibration values easier, a function was made to load all of them. the \texttt{BNO055\_LoadCalibrationVars} function takes the block of variables printed out from the calibration process and loaded them into the registers for the sensor. 
+
+\begin{lstlisting}[style=mystyle]
+	BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);
+\end{lstlisting}
 
 
 

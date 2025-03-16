@@ -12,20 +12,13 @@
 
 #define TIMESTEP 10
 
-//#define ALEX
+#define ALEX
 
 #ifdef ALEX
-int16_t MagRadius = 0x2e2;
-int16_t AccRadius = 0x3e8;
-int16_t GyroOffsetX = 0xfffd;
-int16_t GyroOffsetY = 0xfffd;
-int16_t GyroOffsetZ = 0x0;
-int16_t AccOffsetX = 0xffd3;
-int16_t AccOffsetY = 0x25;
-int16_t AccOffsetZ = 0x7;
-int16_t MagOffsetX = 0xfd9e;
-int16_t MagOffsetY = 0xfd7c;
-int16_t MagOffsetZ = 0x327;
+int16_t Radius[] = {0x4af, 0x3e8};
+int16_t GyroOffsets[] = {0xfffe, 0xfffd, 0x0};
+int16_t AccOffsets[] = {0xffd3, 0x25, 0x7};
+int16_t MagOffsets[] = {0xfd9e, 0xfd7c, 0x327};
 
 #else
 int16_t MagRadius = 0x268;
@@ -62,20 +55,22 @@ int main(void) {
     BNO055_POST();
 
 
-    BNO055_SetMode(OPERATION_MODE_CONFIG);
-    // BNO055_ConfigAccAMInt(0b111,1,1);
+    // BNO055_SetMode(OPERATION_MODE_CONFIG);
+    // // BNO055_ConfigAccAMInt(0b111,1,1);
 
-    // BNO055_SetUnits(0, 0, 0, 0, 0);
-    // HAL_Delay(30);
+    // // BNO055_SetUnits(0, 0, 0, 0, 0);
+    // // HAL_Delay(30);
 
-    // BNO055_ResetRemaps();
-    // HAL_Delay(30);
+    // // BNO055_ResetRemaps();
+    // // HAL_Delay(30);
 
-    BNO055_SetMagRadius(MagRadius);
-    BNO055_SetAccRadius(AccRadius);
-    BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
-    BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
-    BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+    // BNO055_SetMagRadius(MagRadius);
+    // BNO055_SetAccRadius(AccRadius);
+    // BNO055_SetGyroOffsets(GyroOffsetX, GyroOffsetY, GyroOffsetZ);
+    // BNO055_SetAccOffsets(AccOffsetX, AccOffsetY, AccOffsetZ);
+    // BNO055_SetMagOffsets(MagOffsetX, MagOffsetY, MagOffsetZ);
+
+    BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);
 
     BNO055_SetMode(OPERATION_MODE_NDOF);
 
