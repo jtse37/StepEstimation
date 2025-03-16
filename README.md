@@ -11,3 +11,5 @@
 + FinalProject:
   - Platformio project folder for position tracking/step estimation
 
++ EulerDemo
+  - Processing program rotate object with Euler angles
