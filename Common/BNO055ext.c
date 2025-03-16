@@ -321,7 +321,7 @@ void BNO055_printCalibrationVars(void){
     printf("\n");
 
     printf("Copy and paste the following line into your program somewhere after init but before calibration:\n\n");
-    printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n")
+    printf("BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);\n");
 }
 
 void BNO055_POST(void){
@@ -427,17 +427,17 @@ void BNO055_SetAccRadius(int16_t norm){
 
 void BNO055_SetGyroOffsets(int16_t x, int16_t y, int16_t z){
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_X_LSB_ADDR, x, 0);
-    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Y_LSB_ADDR, y, 0);
     I2C_WriteInt(BNO055_ADDRESS_A, GYR_OFFSET_Z_LSB_ADDR, z, 0);
 }
 void BNO055_SetMagOffsets(int16_t x, int16_t y, int16_t z){
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_X_LSB_ADDR, x, 0);
-    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Y_LSB_ADDR, y, 0);
     I2C_WriteInt(BNO055_ADDRESS_A, MAG_OFFSET_Z_LSB_ADDR, z, 0);
 }
 void BNO055_SetAccOffsets(int16_t x, int16_t y, int16_t z){
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_X_LSB_ADDR, x, 0);
-    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, y, 0); 
+    I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Y_LSB_ADDR, y, 0);
     I2C_WriteInt(BNO055_ADDRESS_A, ACC_OFFSET_Z_LSB_ADDR, z, 0);
 }
 
