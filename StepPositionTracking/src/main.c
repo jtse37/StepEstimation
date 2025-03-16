@@ -11,7 +11,7 @@
 
 #define TIMESTEP 10
 
-#define ALEX
+//#define ALEX
 
 #ifdef ALEX
 int16_t Radius[] = {0x4af, 0x3e8};
@@ -20,29 +20,15 @@ int16_t AccOffsets[] = {0xffd3, 0x25, 0x7};
 int16_t MagOffsets[] = {0xfd9e, 0xfd7c, 0x327};
 
 #else
-// int16_t MagRadius = 0x268;
-// int16_t AccRadius = 0x3e8;
-// int16_t GyroOffsetX = 0xfffe;
-// int16_t GyroOffsetY = 0xffff;
-// int16_t GyroOffsetZ = 0xfffe;
-// int16_t AccOffsetX = 0xffdf;
-// int16_t AccOffsetY = 0x9;
-// int16_t AccOffsetZ = 0xffdf;
-// int16_t MagOffsetX = 0xff72;
-// int16_t MagOffsetY = 0x28;
-// int16_t MagOffsetZ = 0xfe11;
+int16_t Radius[] = {0x498, 0x3e8};
+int16_t GyroOffsets[] = {0xfffe, 0x0, 0xfffe};
+int16_t AccOffsets[] = {0xffed, 0xff94, 0xfff3};
+int16_t MagOffsets[] = {0xfe3e, 0x28, 0xfe1c};
 
-int16_t MagRadius = 0x30d;
-int16_t AccRadius = 0x3e8;
-int16_t GyroOffsetX = 0xfffd;
-int16_t GyroOffsetY = 0xfffc;
-int16_t GyroOffsetZ = 0x0;
-int16_t AccOffsetX = 0xffed;
-int16_t AccOffsetY = 0xfff9;
-int16_t AccOffsetZ = 0xffef;
-int16_t MagOffsetX = 0xfda4;
-int16_t MagOffsetY = 0xfd6f;
-int16_t MagOffsetZ = 0x32b;
+// int16_t Radius[] = {0x38b, 0x3e8};
+// int16_t GyroOffsets[] = {0xfffffffe, 0x0, 0xfffffffe};
+// int16_t AccOffsets[] = {0xfffffff7, 0xffffff9d, 0xfffffff1};
+// int16_t MagOffsets[] = {0xffffff3c, 0x33, 0xfffffda3};
 #endif
 
 
@@ -97,17 +83,19 @@ int main(void) {
     //High Threshold: 5.187000
     //Low Threshold: -2.555000
     float high, low;
-    StepPositionTracking_Calibrate(&high, &low);
-    StepPositionTracking_Init(high, low);
+    //StepPositionTracking_Calibrate(&high, &low);
+    StepPositionTracking_Init(2, -2);
 
     HAL_Delay(1000);
 
-    float roll, pitch, yaw;
-    float posX, posY, posZ;
-    int linAccelX, linAccelY, linAccelZ;
-    while(buttons_state()==0xf){
+    float pos[3];
+    while(TRUE){
         time = TIMERS_GetMilliSeconds();
         if(time-lastTime >= TIMESTEP){
+            StepPositionTracking_IntegratePosition(TIMESTEP/1000.0);
+            StepPositionTracking_getAllPositions(pos, pos+1, pos+2);
+
+            printf("%3.4f,%3.4f,%3.4f\n", pos[0], pos[1], pos[2]);
 
             lastTime = time;
         }
