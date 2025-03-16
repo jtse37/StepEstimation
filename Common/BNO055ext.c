@@ -299,6 +299,65 @@ uint8_t BNO055_SetMode(uint8_t mode){
 }
 
 /**
+ * @brief Set the units
+ * @param a Accelerometer units (0 = m/s^2, 1 = mg)
+ * @param g Gyroscope units (0 = deg/s, 1 = rad/s)
+ * @param e Euler angle units (0 = deg, 1 = rad)
+ * @param t Temperature units (0 = C, 1 = F)
+ * @param o Orientation mode (0 = windows, 1 = android)
+ */
+void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t, uint8_t o){
+    uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4 | (o&0x1)<<7;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
+}
+
+/**
+ * @brief Remap an axis to another (0b00 = x, 0b01 = y, 0b10 = z)
+ * @param x Axis to remap x to
+ * @param y Axis to remap y to
+ * @param z Axis to remap z to
+ */
+void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
+    uint8_t remaps = (x & 0x3) | (y & 0x3)<<2 | (z & 0x3)<<4;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, remaps);
+}
+
+/**
+ * @brief Change the sign for an axis (0 = positive, 1 = negative)
+ * @param x Sign for x axis
+ * @param y Sign for y axis
+ * @param z Sign for z axis
+ */
+void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z){
+    uint8_t signs = (z & 0x1) | (y & 0x1)<<1 | (x & 0x1)<<2;
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, signs);
+}
+
+/**
+ * @brief Reset the axis and sign maps to default values
+ */
+void BNO055_ResetRemaps(void){
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, 0x24);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, 0x00);
+}
+
+/**
+ * @brief Set up the accelerometer Any Motion interrupt (Not fully tested)
+ * @param axis Axis to use. Combinations are allowed (0b001 = x, 0b010 = y, 0b100 = z)
+ * @param threshold Threshold value
+ * @param duration Duration axis needs to be above threshold (2 bits only)
+ */
+void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration){
+    uint8_t intConfig = (duration & 0x3) | (axis & 0x7)<<2;
+    if(I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR) == 0x00){
+        I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
+    }
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_INT_SETTINGS, intConfig);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_AM_THRES, threshold);
+    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
+}
+
+/**
  * @brief Run the calibration procedure
  */
 void BNO055_Calibrate(void){
@@ -487,6 +546,17 @@ int BNO055_ReadEulerYaw(void){
 }
 
 /**
+ * @brief Read raw quaternion data
+ * @param quat Array of quaternion data [w, x, y, z]
+ */
+void BNO055_ReadQuaternion(int quat[4]){
+    quat[0] = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_QUATERNION_DATA_W_LSB_ADDR, 0);
+    quat[1] = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_QUATERNION_DATA_X_LSB_ADDR, 0);
+    quat[2] = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_QUATERNION_DATA_Y_LSB_ADDR, 0);
+    quat[3] = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_QUATERNION_DATA_Z_LSB_ADDR, 0);
+}
+
+/**
  * @brief Read raw linear acceleration in the x axis
  * @return X axis linear acceleration
  */
@@ -523,60 +593,14 @@ void BNO055_ReadLinearAccels(int* x, int* y, int* z){
 }
 
 /**
- * @brief Set the units
- * @param a Accelerometer units (0 = m/s^2, 1 = mg)
- * @param g Gyroscope units (0 = deg/s, 1 = rad/s)
- * @param e Euler angle units (0 = deg, 1 = rad)
- * @param t Temperature units (0 = C, 1 = F)
- * @param o Orientation mode (0 = windows, 1 = android)
+ * @brief Read raw gravity for all three axes
+ * @param x Pointer to store x axis gravity data in
+ * @param y Pointer to store y axis gravity data in
+ * @param z Pointer to store z axis gravity data in
  */
-void BNO055_SetUnits(uint8_t a, uint8_t g, uint8_t e, uint8_t t, uint8_t o){
-    uint8_t units = (a & 0x1) | (g & 0x1)<<1 | (e & 0x1)<<2 | (t & 0x1)<<4 | (o&0x1)<<7;
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_UNIT_SEL_ADDR, units);
+void BNO055_ReadGravity(int* x, int* y, int* z){
+    *x = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GRAVITY_DATA_X_LSB_ADDR, 0);
+    *y = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GRAVITY_DATA_Y_LSB_ADDR, 0);
+    *z = I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GRAVITY_DATA_Z_LSB_ADDR, 0);
 }
 
-/**
- * @brief Remap an axis to another (0b00 = x, 0b01 = y, 0b10 = z)
- * @param x Axis to remap x to
- * @param y Axis to remap y to
- * @param z Axis to remap z to
- */
-void BNO055_SetAxisRemap(uint8_t x, uint8_t y, uint8_t z){
-    uint8_t remaps = (x & 0x3) | (y & 0x3)<<2 | (z & 0x3)<<4;
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, remaps);
-}
-
-/**
- * @brief Change the sign for an axis (0 = positive, 1 = negative)
- * @param x Sign for x axis
- * @param y Sign for y axis
- * @param z Sign for z axis
- */
-void BNO055_SetAxisSign(uint8_t x, uint8_t y, uint8_t z){
-    uint8_t signs = (z & 0x1) | (y & 0x1)<<1 | (x & 0x1)<<2;
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, signs);
-}
-
-/**
- * @brief Reset the axis and sign maps to default values
- */
-void BNO055_ResetRemaps(void){
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_CONFIG_ADDR, 0x24);
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_AXIS_MAP_SIGN_ADDR, 0x00);
-}
-
-/**
- * @brief Set up the accelerometer Any Motion interrupt (Not fully tested)
- * @param axis Axis to use. Combinations are allowed (0b001 = x, 0b010 = y, 0b100 = z)
- * @param threshold Threshold value
- * @param duration Duration axis needs to be above threshold (2 bits only)
- */
-void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration){
-    uint8_t intConfig = (duration & 0x3) | (axis & 0x7)<<2;
-    if(I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR) == 0x00){
-        I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE1);
-    }
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_INT_SETTINGS, intConfig);
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_ACC_AM_THRES, threshold);
-    I2C_WriteReg(BNO055_ADDRESS_A, BNO055_PAGE_ID_ADDR, BNO055_PAGE0);
-}
