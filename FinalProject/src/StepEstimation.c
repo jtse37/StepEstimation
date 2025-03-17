@@ -1,3 +1,11 @@
+/**
+ * @file    StepEstimation.c
+ * @author  James Tse
+ * @author  Alexander Rochelle
+ *
+ * @date    March 14, 2025
+ */
+
 #include <StepEstimation.h>
 #include <MatrixMath.h>
 #include <stdlib.h>
@@ -25,15 +33,21 @@ float posX = 0;
 float posY = 0;
 float posZ = 0;
 
+/**
+ * @brief Generate the rotation matrix
+ * @param rot array to store matrix in 
+ */
 void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
-    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
+    //read and convert euler angles (some not needed for 2D)
+    psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0; 
     theta = 0;//(BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
-    phi = 0; //(BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
+    phi = 0; //(BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
+    //create the rotation matrix
     rot[0][0] = cos(theta) * cos(psi);
     rot[0][1] = cos(theta) * sin(psi);
     rot[0][2] = -sin(theta);
@@ -47,6 +61,9 @@ void StepEstimation_GenerateRotationMatrix(float rot[DIM][DIM]) {
     return;
 }
 
+/**
+ * @brief Calibrate the acceleration thresholds for a person
+ */
 void StepEstimation_Calibrate() {
     BUTTONS_Init();
     while ((buttons_state() & 0b0001) != 0b0) { //button 1 pressed
@@ -68,19 +85,28 @@ void StepEstimation_Calibrate() {
     while ((buttons_state() & 0b0010) != 0b0);
 }
 
+/**
+ * @brief Set the threshold values for step estimation
+ * @param high Positive acceleration threshold
+ * @param low Negative acceleration threshold
+ */
 void StepEstimation_Init(float high, float low) {
     stepHighThreshold = high;
     stepLowThreshold = low;
-    //maybe take a step length?
 }
 
 int state = 0; //state 0 -> wait for step high // state 1 ->wat for step low
+
+/**
+ * @brief Tracks position based on steps and direction
+ */
 void StepEstimation_TrackPosition(void) {
     float rot[DIM][DIM];
     float result[DIM];
     float reading = BNO055_ReadLinearAccelZ() / 100.0;
-    switch (state)
-    {
+    
+    //step is taken when acceleration goes above high threshold and then below low threshold
+    switch (state){
     case 0:
         if (reading > stepHighThreshold) {
             StepEstimation_GenerateRotationMatrix(rot);
@@ -99,18 +125,30 @@ void StepEstimation_TrackPosition(void) {
         break;
     }
 }
+
+/**
+* @brief Gets position estimates for all three axes
+* @param x Pointer for x axis
+* @param y Pointer for y axis
+* @param z Pointer for z axis
+*/
 void StepEstimation_getAllPositions(float* x, float* y, float* z) {
     *x = posX;
     *y = posY;
     *z = posZ;
 }
 
+//return x position estimate
 float StepEstimation_getXPosition() {
     return posX;
 }
+
+//return y position estimate
 float StepEstimation_getYPosition() {
     return posY;
 }
+
+//return z position estimate
 float StepEstimation_getZPosition() {
     return posZ;
 }
