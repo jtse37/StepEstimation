@@ -147,12 +147,6 @@ The provided I2C library had function for reading and writing a single byte as w
 
 
 \section{BNO055 Library Extension}
-<<<<<<< HEAD
-Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library.
-
-
-From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in.
-=======
 Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in. 
 \begin{lstlisting}[style=mystyle]
 int8_t BNO055_InitInMode(uint8_t mode, uint8_t units);
@@ -188,7 +182,6 @@ void BNO055_ReadLinearAccels(int* x, int* y, int* z);
 void BNO055_ReadGravity(int* x, int* y, int* z);
 \end{lstlisting}
 
->>>>>>> a7c03adeb08aaf2928efe9cfbc0b10019a455f77
 
 
 \subsection{Calibration Procedure}
@@ -202,16 +195,10 @@ To make loading the calibration values easier, a function was made to load all o
 	BNO055_LoadCalibrationVars(Radius, GyroOffsets, AccOffsets, MagOffsets);
 \end{lstlisting}
 
-<<<<<<< HEAD
-
-Usually, the calibration values will qualify as a full calibration for the accelerometer, gyroscope, and magnetometer. The system calibration can not be bypassed when using a fusion mode that provides absolute orientation.
-=======
 Usually, the saved calibration values will qualify as a full calibration for the accelerometer, gyroscope, and magnetometer. The system calibration can not be bypassed when using a fusion mode that provides absolute orientation. Even after loading the calibration values, the system orientation will still need to calibrate. Like before, the best method for this seems to vary. There have been some times where the loaded calibration values do not satisfy the internal calibration status. This is likely due to the sensor needing to be recalibrated. 
->>>>>>> a7c03adeb08aaf2928efe9cfbc0b10019a455f77
 
 
 \section{Position Tracking}
-<<<<<<< Updated upstream
 
 As proof that the bno055ext library works, We decided to attempt to do position tracking using only the BNO055 without any gps assistance as the BNO055 can keep track of linear acceleration and euler angles when using the NDOF fusion mode. Our main idea was to use the euler angles spit out from the IMU to create a DCM that rotates sensor body linear acceleration of the IMU into NED coordinates. These NED adjusted accelerations would then be numerically integrated to get the velocity of the sensor, and then the velocity would be integrated again to get a change in position.
 In practice however, we quickly learned that the IMU is way too noisy to properly do position tracking as even small amounts of drift in the sensor quickly blast off to sensor readings that put us hundreds of meters from our starting position, even when stationary.
@@ -228,9 +215,6 @@ The next idea that we had was to introduce a deadband over our acceleration read
 
 As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, and he told us that if our current ideas didn’t work it wouldn't be worth trying to fix our implementations as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts.
 
-=======
-\todo{Make a cake \ldots}
->>>>>>> Stashed changes
 \subsubsection{Double Integration}
 During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
 
