@@ -359,7 +359,7 @@ In our very limited sample size, we were pleased to find that the height based e
 \end{figure}
 
 \chapter{Evaluation}
-For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north. To test our position tracking regardless of implementation, we typically walked around the room holding the BNO055 such that it is pointing "forward" towards the direction we will step. The BNO055 was kept level and held like one would a television remote.
+For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north. To test our position tracking regardless of implementation, we typically walked around the room holding the BNO055 such that it is pointing "forward" towards the direction we will step. The BNO055 was kept level and held like one would hold a television remote to change the channel.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width = 0.5\linewidth]{figures/orientationAnnotated.jpg}
@@ -438,12 +438,16 @@ While we did not track a perfect circle, we can clearly see that our position re
 \section{Discussion}
 \subsection{Problems}
 One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section for the code that was completely unrelated to the calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project.
+Another common issue that we had was finding the proper thresholds for step estimation. Often after calibrating, steps can be lost or missed if the proper thresholds aren't reached in time or some people naturally have very stable gaits and do not bump up a large amount to always meet the threshold.
 
 \subsection{Limitations}
-
+The limitations of the BNO055 are that it can not be used to find position using purely linear accelerations.
+With the step estimation method, we run into issues such as the step estimation can really only be used on a flat area as rises in elevation can disturb the sensor and reduce accuracy of a step. Furthermore, inclination can not be well tracked because the sensor would need to be orientated such that it is parallel with the change in elevation. For these reasons, we left step tracking two dimensional as all of our testing areas were flat anyways. Step estimation is also only accurate depending on how well you can track a step and how is also limited by the assumption that a step is "always" a certain length, as this is definitely not true to life, step estimation is only as accurate as it is to a persons true step count and step length.
 \subsection{Future Development}
 
 One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident.
+
+For future development, we would have had an idea to combine the position tacking
 
 \section{Conclusion}
 
