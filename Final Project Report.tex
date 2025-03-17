@@ -75,9 +75,11 @@
 
 \begin{titlepage}
 	\begin{center}
-		\Large{Alexander Rochelle \\ \& \\ James Tse}\\
+		\LARGE{Alexander Rochelle \\ \& \\ James Tse}\\
 		\bigskip
-		\large {ECE 167 - Final Project}\\
+		\Large {ECE 167 - Final Project}\\
+		\bigskip
+		\Large {BNO055 Library Extension \& Position Tracking}\\
 		\normalsize
 		\today\\
 		\medskip
@@ -214,7 +216,7 @@ The next idea that we had was to introduce a deadband over our acceleration read
 **discuss the readings**
 
 As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, and he told us that if our current ideas didn’t work it wouldn't be worth trying to fix our implementations as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts.
-
+\todo{Make a cake \ldots}
 \subsubsection{Double Integration}
 During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
 
@@ -229,13 +231,24 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 % 	\centering
 % 	\includegraphics[width = 0.6\linewidth]{dummy}
 % 	\caption{dummy}
-% 	\ref{fig:dummy}
+% 	\label{fig:dummy}
 % \end{figure}
 
 \section{Step Estimation}
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{stepEstimationPath.png}
+	\caption{Step Estimation Path}
+	\label{fig:stepEstimationPath}
+\end{figure}
 
-
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{stepEstimationError.png}
+	\caption{Step Estimation Error}
+	\label{fig:stepEstimationError}
+\end{figure}
 
 
 \chapter{Discussion and Conclusion}
