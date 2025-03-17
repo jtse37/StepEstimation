@@ -419,7 +419,7 @@ Given that a step is required to be a whole step length relative to the sensor, 
 As another comparison between the two, walking around the same rectangular area as before, we can see that the Step Estimation is vastly superior in tracking the rectangular movement than the double integration method.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width = 0.6\linewidth]{figures/SameTime.png}
+	\includegraphics[width = 0.6\linewidth]{figures/AAAAAAAAA.png}
 	\caption{Step Estimation vs Double Integration}
 	\label{Step Estimation vs Double Integration}
 \end{figure}
@@ -447,7 +447,7 @@ With the step estimation method, we run into issues such as the step estimation 
 
 One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident.
 
-For future development, we would have had an idea to combine the position tacking
+For future development, we would have had an idea to combine the Step Estimation to keep a rough internal estimate on position, as well as to time the time between different steps to derive velocity and then derive a change in velocity to get another estimate for acceleration. We would then combine this calculated acceleration with the linear acceleration to limit the noise
 
 \section{Conclusion}
 
