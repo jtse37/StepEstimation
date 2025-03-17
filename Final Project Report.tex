@@ -447,7 +447,9 @@ With the step estimation method, we run into issues such as the step estimation 
 
 One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident.
 
-For future development, we would have had an idea to combine the Step Estimation to keep a rough internal estimate on position, as well as to time the time between different steps to derive velocity and then derive a change in velocity to get another estimate for acceleration. We would then combine this calculated acceleration with the linear acceleration to limit the noise
+For future development, we would have had an idea to combine the Step Estimation to keep a rough internal estimate on position, as well as to time the time between different steps to derive velocity and then derive a change in velocity to get another estimate for acceleration. We would then combine this calculated acceleration with the linear acceleration to limit the noise from the sensor. How we would do this is uncertain but the idea sounds promising.
+
+Another path that we could take would be to attempt step estimation in 3D, how we would do so is a bit uncertain but would definitely be something worth looking into. We did attempt to do double integration in 3D at the very beginning, but that was quickly scrapped due to the aforementioned issues.
 
 \section{Conclusion}
 
