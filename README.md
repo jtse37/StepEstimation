@@ -16,7 +16,12 @@
   - **stepEstimateAndDoubleIntegral.m** - displays plots for step estimation and double integration
 
 + FinalProject:
-  - Platformio project folder for position tracking/step estimation
+  - **/src**
+    - **main.c** - main program where sensor was configured and position tracking functions were called.
+    - **PositionTracking.h** - header file for the position tracking library
+    - **PositionTracking.c** - implementation of the position tracking library
+    - **StepEstimation.h** - header file for the step estimation position tracking library
+    - **StepEstimation.c** - implementation of the step estimation position tracking library
 
 + EulerDemo:
   - **EulerDemo.pde** - Processing program rotate object on screen with Euler angles from the microcontroller
