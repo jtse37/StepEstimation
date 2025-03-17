@@ -33,8 +33,13 @@ data = unique(data, 'rows', 'stable'); %remove duplicated data points. Speeds up
 figure(1)
 plot(data(:,1), data(:,2), ".");
 hold on;
-plot(rect(:,1), rect(:,2), "-")
+plot(rect(:,1), rect(:,2), "-");
 axis equal;
+xlim([-1 12]);
+ylim([-2 10]);
+legend("Estimated Path", "True Path", 'location', "best");
+xlabel('X Position (North) [m]');
+ylabel('Y Position (West) [m]');
 
 %calculate deviation from true path
 for i=1:length(data(:,1))
@@ -49,4 +54,7 @@ end
 
 %plot deviation for each step. 
 figure(2)
-plot(dist);
+stem(dist);
+legend("Error");
+xlabel("Step Number");
+ylabel("Position Error [m]");

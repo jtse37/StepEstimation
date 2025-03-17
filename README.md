@@ -6,7 +6,7 @@
   - BNO055 extension header/c file
 
 + MATLAB:
-  - test 
+  - printpath.m - displays step estimation and error
 
 + FinalProject:
   - Platformio project folder for position tracking/step estimation
