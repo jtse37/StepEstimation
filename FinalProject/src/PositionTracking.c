@@ -1,5 +1,10 @@
-//assumes linear acceleration is in mg
-//assumes angles are in degrees
+/**
+ * @file    PositionTracking.c
+ * @author  James Tse
+ * @author Alexander Rochelle
+ *
+ * @date    March 6, 2025
+ */
 
 #include <Board.h>
 #include <PositionTracking.h>
@@ -25,10 +30,16 @@ float xPos = 0;
 float yPos = 0;
 float zPos = 0;
 
+/**
+ * @brief Generate the rotation matrix
+ * @param rot array to store matrix in 
+ */
 void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
     psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
+
+    //use theta in phi (roll and pitch) for 3D but not for 2D
     #ifdef THREE_DIM
         theta = (BNO055_ReadEulerPitch() * M_PI / 16.0) / 180.0;
         phi = (BNO055_ReadEulerRoll() * M_PI / 16.0) / 180.0;
@@ -39,6 +50,7 @@ void GenerateRotationMatrix(float rot[DIM][DIM]) {
 
     //printf("angel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", psi, theta, phi);
 
+    //create the rotation matrix
     rot[0][0] = cos(theta) * cos(psi);
     rot[0][1] = cos(theta) * sin(psi);
     rot[0][2] = -sin(theta);
@@ -54,7 +66,12 @@ void GenerateRotationMatrix(float rot[DIM][DIM]) {
 
 #define LINEAR_BIAS_SAMPLES 100
 float linearBias[DIM];
+
+/**
+ * @brief Initialize the position tracking program. Take bias readings.
+ */
 void PositionTracking_Init() {
+    //take a second of bias data
     int x,y,z;
     for (int i = 0; i < LINEAR_BIAS_SAMPLES; i++) {
         BNO055_ReadLinearAccels(&x, &y, &z);
@@ -71,6 +88,10 @@ void PositionTracking_Init() {
     zPos = 0;
 }
 
+/**
+ * @brief Integrate position to velocity and then integral velocity to position
+ * @param timestep The time between data points
+ */
 void PositionTracking_IntegratePosition(float timestep) {
     float rot[DIM][DIM];
     GenerateRotationMatrix(rot);
@@ -90,11 +111,14 @@ void PositionTracking_IntegratePosition(float timestep) {
     #ifndef THREE_DIM
     linAccel[2] = 0;
     #endif
+
+    //apply rotation matrix
     float result[DIM];
     MatrixVectorMultiply(rot, linAccel, result);
 
     //printf("Rot Accel: X: %3.4f\tY: %3.4f\tZ: %3.4f\n", result[0], result[1], result[2]);
 
+    //Apply deadband to limit drift 
     if ( (result[0] < -0.2) || (0.2 < result[0]) ) {
         //printf("x %3.4f\n", result[0]);
         xVelocity += result[0] * timestep;
@@ -122,6 +146,7 @@ void PositionTracking_IntegratePosition(float timestep) {
     // zVelocity += result[2] * timestep;
     // zPos += zVelocity * timestep;
 
+    //print out data for matlab
     printf("%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f,%3.4f\n", linAccel[0], linAccel[1], linAccel[2],
                                                                     BNO055_ReadEulerRoll()/16.0, BNO055_ReadEulerPitch()/16.0, BNO055_ReadEulerYaw()/16.0,
                                                                     xPos, yPos, zPos);
@@ -129,28 +154,44 @@ void PositionTracking_IntegratePosition(float timestep) {
     return;
 }
 
+/**
+ * @brief Gets position estimates for all three axes
+ * @param x Pointer for x axis
+ * @param y Pointer for y axis
+ * @param z Pointer for z axis
+ */
 void PositionTracking_getAllPositions(float* x, float* y, float* z) {
     *x = xPos;
     *y = yPos;
     *z = zPos;
 }
 
+//return x position estimate
 float PositionTracking_getXPosition() {
     return xPos;
 }
+
+//return y position estimate
 float PositionTracking_getYPosition() {
     return yPos;
 }
+
+//return z position estimate
 float PositionTracking_getZPosition() {
     return zPos;
 }
 
+//return x axis velocity estimate
 float PositionTracking_getXVelocity() {
     return xVelocity;
 }
+
+//return y axis velocity estimate
 float PositionTracking_getYVelocity() {
     return yVelocity;
 }
+
+//return z axis velocity estimate
 float PositionTracking_getZVelocity() {
     return zVelocity;
 }
