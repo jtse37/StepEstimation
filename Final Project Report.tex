@@ -92,10 +92,51 @@
 \end{titlepage}
 
 \chapter{Introduction}
-\todo[inline]{add project description}
+
+When working on lab 3 and especially lab 4, the BNO055 sensor seemed so inconsistent that doing something useful with it would be very inaccurate. Looking at the datasheet gave us the idea to implement other features of the sensor focusing on the fusion modes. The fusion modes were interesting since they already took care of the tedious calibration needed for labs 3 and 4. With this idea, we decided to create an extension to the current BNO055 Library and then verify the features by attempting to track position of a person. Since one of the features of the sensor was to get the linear acceleration (acceleration minus gravity), we figured that it would be possible to get the position by taking the double integral of acceleration for each axis. 
+
 
 \chapter{Background}
+
+The BNO055 has many different modes of operation. For labs 3 and 4, only the AMG mode was used. For our purposes, we used the NDOF (9 degrees of freedom) mode since we were interested in absolute positioning. 
+
+\begin{table}[H]
+	\centering
+	\caption{Non-Fusion Modes}
+	\begin{tabular}{l l}
+		\hline
+		\textbf{Mode} & \textbf{Description}\\
+		\hline
+		CONFIGMODE 	& Configuration can be changed (Default)\\
+		ACCONLY 	& Accelerometer only\\
+		MAGONLY 	& Magnetometer only\\
+		GYROONLY 	& Gyroscope only\\
+		ACCMAG 		& Accelerometer and magnetometer\\
+		ACCGYRO 	& Accelerometer and gyroscope\\
+		MAGGYRO 	& Magnetometer and gyroscope \\
+		AMG 		& Accelerometer, magnetometer, and gyroscope\\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{Fusion Modes}
+	\begin{tabular}{l l}
+		\hline
+		\textbf{Mode} & \textbf{Description}\\
+		\hline
+		IMU 			& Relative orientation (Accelerometer \& gyroscope)\\
+		COMPASS 		& Only heading\\
+		M4G 			& Relative orientation (Accelerometer \& magnetometer)\\
+		NDOF\_FMC\_OFF 	& Like NDOF but without fast calibration\\
+		NDOF 			& Absolute orientation, 9 degrees of freedom\\
+		\hline
+	\end{tabular}
+\end{table}
+
 \todo[inline]{discuss the different modes of the BNO}
+
 
 \par\bigskip\noindent
 Parts Used:
@@ -144,6 +185,13 @@ Parts Used:
 \subsection{Explanation of Wiring Diagram}
 
 The wiring diagram for this lab was quite simple as the lab only focused on the BNO055. All we needed to do was connect four pins from the STM32 to four terminals of the BNO055 breakout. The BNO055 was powered with 3.3 Volts from pin 60 and grounded by pin 63. The SCL terminal was connected to the SCL pin of the STM32 which is pin 61 and the SDA terminal was connected to the SDA pin which is pin 62.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.5\linewidth]{setup}
+	\caption{Board and Sensor Wiring}
+	\label{image:wiring}
+\end{figure}
 
 \chapter{Implementation}
 
@@ -255,6 +303,24 @@ After mulling over for a day or two over possible ways to use the BNO055 for pos
 
 In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration. The reason 30\% of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of 30\% was picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
 
+
+
+
+\begin{table}
+	\centering
+	\caption{Step Length Estimated and Calculated}
+	\label{tab:stepLength}
+	\begin{tabular}{cccc}
+		\hline
+		\textbf{Person} & \textbf{Estimate} & \textbf{Calculated} & \textbf{Error}\\
+		 & [\unit{\meter}] & [\unit{\meter}] & [\unit{\percent}]\\
+		\hline
+			Alexander & 0.706 & 0.686 & 2.8\\
+			James & 0.732 & 0.759 & 3.8\\
+		\hline
+	\end{tabular}
+\end{table}
+
 \chapter{Evaluation}
 For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north.
 
@@ -333,14 +399,7 @@ I would also have appreciated being supplied with recent revisions of sensor dat
 \bibliography{refs}
 
 
-% \begin{table}
-% 	\centering
-% 	\begin{tabular}{ccc}
-% 		\hline
-% 		\textbf{H1} & \textbf{H2} & \textbf{H3}\\
-% 		\hline
-% 	\end{tabular}
-% \end{table}
+
 
 \end{document}
 
