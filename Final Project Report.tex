@@ -75,11 +75,12 @@
 
 \begin{titlepage}
 	\begin{center}
-		\LARGE{Alexander Rochelle \\ \& \\ James Tse}\\
-		\bigskip
-		\Large {ECE 167 - Final Project}\\
-		\bigskip
+		\LARGE {ECE 167 - Final Project}\\
+		\vspace{1cm}
 		\Large {BNO055 Library Extension \& Position Tracking}\\
+		\vspace{6cm}
+		\LARGE{Alexander Rochelle \\ \& \\ James Tse}\\
+		\vspace{1cm}
 		\normalsize
 		\today\\
 		\medskip
@@ -89,11 +90,11 @@
 \end{titlepage}
 
 \chapter{Introduction}
-
+\todo[inline]{add project description}
 
 \chapter{Background}
+\todo[inline]{discuss the different modes of the BNO}
 
-\chapter{Implementation}
 \par\bigskip\noindent
 Parts Used:
 \begin{itemize}
@@ -142,14 +143,15 @@ Parts Used:
 
 The wiring diagram for this lab was quite simple as the lab only focused on the BNO055. All we needed to do was connect four pins from the STM32 to four terminals of the BNO055 breakout. The BNO055 was powered with 3.3 Volts from pin 60 and grounded by pin 63. The SCL terminal was connected to the SCL pin of the STM32 which is pin 61 and the SDA terminal was connected to the SDA pin which is pin 62.
 
-
+\chapter{Implementation}
 
 \section{I2C Library Modification}
-The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file.
+The provided I2C library had function for reading and writing a single byte as well as a function for reading an int. Some of the function for the BNO055 library required writing an int to a register as well. A new function in the I2C library, \texttt{I2C\_WriteInt}, was created for this purpose. This function follows the same idea as the \texttt{I2C\_ReadInt} that was already in the file. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in. 
 
 
 \section{BNO055 Library Extension}
-Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Like the read function, variable \texttt{isBigEndian} determines which order the two bytes are sent in. 
+Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Many more function were implemented to expand the library. Most are self explanatory and the documentation is both the header and c files. A list of all the new functions are below.
+
 \begin{lstlisting}[style=mystyle]
 int8_t BNO055_InitInMode(uint8_t mode, uint8_t units);
 void BNO055_POST(void);
@@ -202,12 +204,13 @@ Usually, the saved calibration values will qualify as a full calibration for the
 
 \section{Position Tracking}
 
+\subsection{Double Integration}
+
 As proof that the BNO055 extension library works, we decided to attempt to do position tracking using only the BNO055 without any gps assistance as the BNO055 can keep track of linear acceleration and euler angles when using the NDOF fusion mode. Our main idea was to use the euler angles spit out from the IMU to create a DCM that rotates sensor body linear acceleration of the IMU into NED coordinates. These NED adjusted accelerations would then be numerically integrated to get the velocity of the sensor, and then the velocity would be integrated again to get a change in position.
 In practice however, we quickly learned that the IMU is way too noisy to properly do position tracking as even small amounts of drift in the sensor quickly blast off to sensor readings that put us hundreds of meters from our starting position, even when stationary.
 \todo[inline]{add terminal screenshot of shitty noisy readings}
-Indeed, after some brief research and a look at the latest revision of the BNO055 data sheet (ver 1.8), we quickly found that even the manufacturers of the BNO055 do not recommend purely integrating over the accelerations recovered from the sensor.
+Indeed, after some brief research and a look at the latest revision of the BNO055 data sheet (ver 1.8), we quickly found that even the manufacturers of the BNO055 do not recommend purely integrating over the accelerations recovered from the sensor. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
 \missingfigure{screenshot of the warning to not use lin accel}
-
 
 As we didn’t just want to quit our efforts in position tracking here, we went back to the drawing board to try and figure out ways to deal with the IMU’s noise. The first and easiest steps were to follow some of the procedures done in lab 3. We took a small sample of 100 linear acceleration readings over a single second and averaged the readings to use as a bias on our sensor. This helped to reduce the noise by a little, but the readings were still quite noisy and integrating over these readings still put us meters away within seconds despite still being stationary.
 
@@ -218,10 +221,8 @@ The next idea that we had was to introduce a deadband over our acceleration read
 
 As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, and he told us that if our current ideas didn’t work it wouldn't be worth trying to fix our implementations as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts.
 
-\subsubsection{Double Integration}
-During the development of the position tracking program, we found an updated copy of the BNO055 datasheet that had a warning to not attempt position tracking due to the noise and double integration. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
+\subsection{Step Estimation}
 
-\subsubsection{Step Estimation}
 
 \chapter{Evaluation}
 For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north.  
@@ -275,12 +276,13 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 
 
 \chapter{Discussion and Conclusion}
-\section{Problems}
+\section{Discussion}
+\subsection{Problems}
 One issue that plagued this project the entire time was once again the magnetometer. Even when using the fusion mode, the magnetometer would sometimes decide it did not want to be calibrated. This seemed to happen at random with no drastic changes to the code. One small section fo the code that was completely unrelated tot he calibration would be be changed and all of a sudden, the magnetometer would refuse to even begin calibrating. This was really annoying since it took considerable time trying to fix it, reducing the time spent on the more interesting sections of this project.
 
-\section{Limitations}
+\subsection{Limitations}
 
-\section{Future Development}
+\subsection{Future Development}
 
 One interesting discovery that was made during this project was that the linear acceleration data can be used to make a surprisingly good button. A deadband could be set up so a response would only happen with a certain threshold, and a simple tap on or near the sensor would trigger an output. There is a dedicated interrupt feature of the sensor that probably works similar to this but it was interesting to discover this feature by accident.
 
