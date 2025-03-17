@@ -222,10 +222,29 @@ Indeed, after some brief research and a look at the latest revision of the BNO05
 
 As we didn’t just want to quit our efforts in position tracking here, we went back to the drawing board to try and figure out ways to deal with the IMU’s noise. The first and easiest steps were to follow some of the procedures done in lab 3. We took a small sample of 100 linear acceleration readings over a single second and averaged the readings to use as a bias on our sensor. This helped to reduce the noise by a little, but the readings were still quite noisy and integrating over these readings still put us meters away within seconds despite still being stationary.
 
-The next idea that we had was to introduce a deadband over our acceleration readings. If a certain acceleration was within a certain threshold, we simply discarded the reading instead of integrating over it. This helped resolve our issues with moving while still stationary, but we still received quite a lot of noise while we were moving around.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{2DposTrackNoBand.png}
+	\caption{30 Seconds of Stationary Position Tracking using Double Integration}
+	\label{figure:2D Linear Acceleration Integration}
+\end{figure}
+As can be seen from the graph, the readings start at (0,0) and eventually drift moving in the positive Y direction (East) and moving in the positive X direction (North), before it begins to drift South. Regardless of the positional data however, the BNO055 was not touched or moved after position data began to be collected.
 
-\todo[inline]{retake matlab of our movements for deadband position tracking}
-\todo[inline]{discuss the readings}
+The next idea that we had was to introduce a deadband over our acceleration readings. The deadband works by taking an acceleration reading and discarded and not integrated over if within a certain threshold. In our implementation, this threshold was picked to be 0.2 meter per second squared. This helped resolve our issues with moving while still stationary, but we still received quite a lot of noise while we were moving around.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{2Dband}
+	\caption{30 Seconds of Stationary Position Tracking using Double Integration with Deadband}
+	\label{figure:2D Linear Acceleration Integration, deadband}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{2DpositionMovement.png}
+	\caption{Position Track Walking the Perimeter of a Rectangular Room}
+	\label{figure:2D Linear Acceleration Integration, deadband}
+\end{figure}
+From this 2 dimensional position tracking, we can clearly see that we did not track a rectanglular shape in in our position at all, instead we see that the sensor readings drifted, resulting in out position being tracked over 141 meters away from our starting location (0,0) despite us ending our position data at the starting location.
 
 As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, however, he told us that if our current ideas didn’t work it may not be worth trying to fix our implementation as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts, at least with our double integration method.
 
@@ -234,7 +253,7 @@ After mulling over for a day or two over possible ways to use the BNO055 for pos
 
 \todo[inline]{table}
 
-In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest accelaration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration.
+In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration. The reason 30\% of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of 30\% was picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
 
 \chapter{Evaluation}
 For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north.
