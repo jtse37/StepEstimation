@@ -361,26 +361,31 @@ void BNO055_ConfigAccAMInt(uint8_t axis, uint8_t threshold, uint8_t duration){
  * @brief Run the calibration procedure
  */
 void BNO055_Calibrate(void){
+    //read current calibration status
     uint8_t status = BNO055_ReadCalStatus();
     uint8_t sys = (status & 0b11000000) >> 6;
     uint8_t gyro = (status & 0b00110000) >> 4;
     uint8_t acc = (status & 0b00001100) >> 2;
     uint8_t mag = status & 0b00000011;
 
-
+    // keep going until fully calibrated
     while(status != 0xff){
+        //read current calibration status
         status = BNO055_ReadCalStatus();
         sys = (status & 0b11000000) >> 6;
         gyro = (status & 0b00110000) >> 4;
         acc = (status & 0b00001100) >> 2;
         mag = status & 0b00000011;
+
+        //print out calibration status
         printf("sys: %d\tgyro: %d\tacc: %d\tmag: %d\n", sys, gyro, acc, mag);
     }
-    uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
+    
+    uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);//set mode to CONFIG and save previous mode
 
-    BNO055_printCalibrationVars();
-
-    BNO055_SetMode(currentMode);
+    BNO055_printCalibrationVars();//read and print calibration variables
+    
+    BNO055_SetMode(currentMode);//set mode back to previous mode
 }
 
 /**

@@ -200,7 +200,7 @@ The provided I2C library had function for reading and writing a single byte as w
 
 
 \section{BNO055 Library Extension}
-Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Many more functions were implemented to expand the library and were implemented into the library by finding the registers necessary to read/write to and calling an \texttt{I2CWrite/Read()} on the address of thos registers. In particular, we ensured that functions were implemented such that you can get all usable sensor readings from the BNO055 assuming that the correct sensor mode is picked. Most functions are self explanatory and the documentation for each function is located in both the header and c files. A list of all the new functions are below.
+Instead of adding to the existing library, an extension library was created. One minor change to the existing library was needed. Since the modes of the sensor can now be changed, the enum for those modes needed to be exposed in the header file. This does not effect the overall function of the original library. From extensive testing, it was discovered that the magnetometer calibration would not work if the BNO055 was started in the AMG mode and then changed to NDOF for the fusion mode. Due to this issue, a new init function, \texttt{BNO055\_InitInMode}, was created that would take a mode and units variables as parameters. The function is almost exactly the same as the provided init with the exception of setting the units and mode. Many more functions were implemented to expand the library and were implemented into the library by finding the registers necessary to read/write to and calling an \texttt{I2CWrite/Read()} on the address of those registers. In particular, we ensured that functions were implemented such that you can get all usable sensor readings from the BNO055 assuming that the correct sensor mode is picked. Most functions are self explanatory and the documentation for each function is located in both the header and c files. A list of all the new functions are below.
 
 \begin{lstlisting}[style=mystyle]
 int8_t BNO055_InitInMode(uint8_t mode, uint8_t units);
@@ -239,7 +239,37 @@ void BNO055_ReadGravity(int* x, int* y, int* z);
 
 
 \subsection{Calibration Procedure}
-The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables and function call needed to save and load the calibration data. The variables are printed out with the type and semicolon so the block can simply be copied for later use.
+Most of these function simply involved reading or writing a byte or two from the BNO055 registers. The \texttt{BNO055\_Calibrate} function stands out as one that involved more than just setting a register. The calibration procedure can be entered with the \texttt{BNO055\_Calibrate} function. This function will continuously print out the calibration status of the accelerometer, magnetometer, gyroscope, and the system orientation. These values all start at 0. A value of 3 indicates that section is fully calibrated. The calibration function will poll the calibration status until all parameters are calibrated. Once full calibration has been achieved, the calibration parameters are printed. Storing the calibration data in EEPROM was considered but upon further research, the stm32f4 does not have an EEPROM. It just has flash memory. There is a way to make the flash memory act like an EEPROM but this can get very complicated. Instead, the calibration section was designed to print out the variables and function call needed to save and load the calibration data. The variables are printed out with the type and semicolon so the block can simply be copied for later use.
+
+\begin{lstlisting}[style=mystyle]
+void BNO055_Calibrate(void){
+  //read current calibration status
+  uint8_t status = BNO055_ReadCalStatus();
+  uint8_t sys = (status & 0b11000000) >> 6;
+  uint8_t gyro = (status & 0b00110000) >> 4;
+  uint8_t acc = (status & 0b00001100) >> 2;
+  uint8_t mag = status & 0b00000011;
+  
+  // keep going until fully calibrated
+  while(status != 0xff){
+  	//read current calibration status
+  	status = BNO055_ReadCalStatus();
+  	sys = (status & 0b11000000) >> 6;
+  	gyro = (status & 0b00110000) >> 4;
+  	acc = (status & 0b00001100) >> 2;
+  	mag = status & 0b00000011;
+  
+  	//print out calibration status
+  	printf("sys: %d\tgyro: %d\tacc: %d\tmag: %d\n", sys, gyro, acc, mag);
+  }
+  //set mode to CONFIG and save previous mode
+  uint8_t currentMode = BNO055_SetMode(OPERATION_MODE_CONFIG);
+  BNO055_printCalibrationVars();//read and print calibration variables
+  BNO055_SetMode(currentMode);//set mode back to previous mode
+}
+\end{lstlisting}
+
+
 
 The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope can fully calibrate, usually a few seconds. After that, move the sensor around as if doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. The accelerometer can be a bit harder to get right. Leave the sensor flat for a few second and then slowly rotate the sensor up to \qty{90}{\degree}. Since the gravity vector is just straight down, rotating around the z axis does not achieve much. Leave the sensor in this new orientation for a few seconds, and then slowly rotate it back to the flat orientation. Do this a few times but change the axis you rotate about. Sometimes the accelerometer calibrates quickly and some times it does not. The system orientation can be calibrated like the magnetometer by doing motions similar to a tumble test or figure-eights. This is what the datasheet recommends however, sometimes the sensor would only calibrate the orientation if it was stationary. After all parameters have been calibrated, the calibration function will print out a block of variables to include in the code. The calibration function also prints the function call needed to load the calibration values into the registers.
 
