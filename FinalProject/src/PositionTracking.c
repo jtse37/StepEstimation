@@ -37,6 +37,7 @@ float zPos = 0;
 void GenerateRotationMatrix(float rot[DIM][DIM]) {
     float psi, theta, phi;
 
+    //read and convert yaw angle
     psi = (BNO055_ReadEulerYaw() * M_PI / 16.0) / 180.0;
 
     //use theta in phi (roll and pitch) for 3D but not for 2D
@@ -96,9 +97,11 @@ void PositionTracking_IntegratePosition(float timestep) {
     float rot[DIM][DIM];
     GenerateRotationMatrix(rot);
 
+    //read linear acceleration values
     int rawLinAccel[DIM];
     BNO055_ReadLinearAccels(rawLinAccel, rawLinAccel + 1, rawLinAccel + 2);
 
+    //apply bias calibration
     float linAccel[DIM];
     for (int i = 0; i < DIM; i++) {
         // linAccel[i] = ((rawLinAccel[i] - linearBias[i]) / 1000.0) * 9.8; // assuming units are mg rn this converts to m/s^2
