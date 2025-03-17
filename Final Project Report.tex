@@ -135,8 +135,6 @@ The BNO055 has many different modes of operation. For labs 3 and 4, only the AMG
 	\end{tabular}
 \end{table}
 
-\todo[inline]{discuss the different modes of the BNO}
-
 
 \par\bigskip\noindent
 Parts Used:
@@ -330,7 +328,7 @@ The next idea that we had was to introduce a deadband over our acceleration read
 \end{figure}
 From this 2 dimensional position tracking, we can clearly see that we did not track a rectanglular shape in in our position at all, instead we see that the sensor readings drifted, resulting in out position being tracked over 141 meters away from our starting location (0,0) despite us ending our position data at the starting location.
 
-As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, however, he told us that if our current ideas didn’t work it may not be worth trying to fix our implementation as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts, at least with our double integration method.
+As we were still a bit stumped over what to do with our noisy readings, we discussed with TA Eric Vetha over what we could try to do to use the sensor. Eric told us that our initial ideas were good, however, he told us that if our current ideas didn't work it may not be worth trying to fix our implementation as it would likely involve creating a controller over the BNO055. Since we are not experienced with control theory, we decided to halt our position tracking attempts, at least with our double integration method.
 
 \subsection{Step Estimation}
 After mulling over for a day or two over possible ways to use the BNO055 for position tracking, Alexander remembered a paper he had once seen that used a phone's accelerometer to estimate the distance a person has walked. Upon more research, we discovered a method for dead reckoning that utilizes a person's step length and the natural upward acceleration a person experiences when taking a step. From \cite{8986071}, we learned that the best way to determine if a step is taken is to read an IMU's upward acceleration and to define a peak in upward acceleration as a step. From \cite{7217134}, we learned that there are various different ways to model a step's length, while \cite{7217134} goes into detail about the creation of their step length estimation model, we ended up using two of the simpler methods to define a step. The first was to take our heights in meters and to multiply it by a value of 0.415 and the second step was to take a predetermined amount of steps, measure the distance traveled and divide that by the number of steps.
@@ -350,7 +348,7 @@ After mulling over for a day or two over possible ways to use the BNO055 for pos
 	\end{tabular}
 \end{table}
 
-In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration. The reason 30\% of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of 30\% and 70\% were picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
+In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of up to \qty{4}{\percent}, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took \qty{70}{\percent} of the highest reading and to get our lowest threshold, we added \qty{30}{\percent} of the absolute value of the lowest reading to our acceleration. The reason \qty{30}{\percent} of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of \qty{30}{\percent} and \qty{70}{\percent} were picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width = 0.6\linewidth]{accelthreshold.png}
@@ -392,12 +390,6 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 \section{Position Tracking}
 \subsection{Double Integration}
 Double Integration over the BNO055's orientation adjusted linear acceleration was much too noisy to properly be of any use. As discussed earlier, walking in a rectangular position would drift and still result in readings hundreds of meters away.
-% \begin{figure}
-% 	\centering
-% 	\includegraphics[width = 0.6\linewidth]{dummy}
-% 	\caption{dummy}
-% 	\label{fig:dummy}
-% \end{figure}
 
 \subsection{Step Estimation}
 Step estimation on the other hand, was fairly successful. After some calibration testing over the different thresholds of the acceleration readings, we were eventually successful in tracking our movement walking in a rectangle around our testing room.
@@ -414,7 +406,7 @@ Step estimation on the other hand, was fairly successful. After some calibration
 	\caption{Step Estimation Error}
 	\label{fig:stepEstimationError}
 \end{figure}
-Given that a step is required to be a whole step length relative to the sensor, the sensor can really only be accurate up to a single step length in position, assuming that a step is always captured and the BNO055 is always facing the correct orientation. However given that our short test shows that our BNO055 can track our movements within a meter of a our actual location with a room shows that it is somewhat possible to get accurate positional tracking done with the BNO055.
+Given that a step is required to be a whole step length relative to the sensor, the sensor can really only be accurate up to a single step length in position, assuming that a step is always captured and the BNO055 is always facing the correct orientation. However given that our short test shows that our BNO055 can track our movements within a meter of a our actual location with a room shows that it is somewhat possible to get accurate positional tracking done with the BNO055. For most of the path, the estimated position was well within \qty{10}{\percent} of the true path. Only in some places did the estimation stray outside of that range. 
 
 As another comparison between the two, walking around the same rectangular area as before, we can see that the Step Estimation is vastly superior in tracking the rectangular movement than the double integration method.
 \begin{figure}[H]
@@ -455,10 +447,9 @@ Another path that we could take would be to attempt step estimation in 3D, how w
 
 Overall, we believe the project to be fairly successful. We successfully created an extension library to interface with the BNO055 and use it's fusion modes and although double integration over linear acceleration was not successful, we did find step estimation to be accurate up to our satisfaction. When the position tacking aspects of the project worked, we cheered, and when it didn't we were stressed.
 
-Overall, we wouldn't necessarily do anything different in the procedure of this project. Our biggest hiccup was that double acceleration did not work, and if we were to change on thing, it would be to have known that it wouldn't work from the very beginning so that we could look into other methods earlier. This would have also given us enough time to test out "Step position tracking" method that we had thought up.
+We wouldn't necessarily do anything different in the procedure of this project. Our biggest hiccup was that double acceleration did not work, and if we were to change on thing, it would be to have known that it wouldn't work from the very beginning so that we could look into other methods earlier. This would have also given us enough time to test out "Step position tracking" method that we had thought up.
 
-Alexander and I briefly discussed how the final project, at least for the proposal needed to be quantitatively assessed to determine a successful project. Although it makes sense to measure some projects with how accurate they are, for a project like ours which is more about exploring uses for the BNO055, it is harder to quantify success besides how accurate we are to a known position. In addition given the noise of the sensor it would be hard to just say we need x\% accuracy to be successful because it isn't necessarily practical. It is also hard to quantifiably assess a library because it either works or it doesn't.
-I would also have appreciated being supplied with recent revisions of sensor datasheets. While these are easily googleable, it just makes sense to provide the most up to date revisions.
+We discussed how the final project, at least for the proposal needed to be quantitatively assessed to determine a successful project. Although it makes sense to measure some projects with how accurate they are, for a project like ours which is more about exploring uses for the BNO055, it is harder to quantify success besides how accurate we are to a known position. In addition given the noise of the sensor it would be hard to just say we need x\% accuracy to be successful because it isn't necessarily practical. It is also hard to quantifiably assess a library because it either works or it doesn't. We would also have appreciated being supplied with recent revisions of sensor datasheets. While these are easily googleable, it just makes sense to provide the most up to date revisions.
 
 
 \nocite{Bosch:BNO055}
