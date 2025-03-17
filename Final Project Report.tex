@@ -424,10 +424,16 @@ As another comparison between the two, walking around the same rectangular area 
 	\label{Step Estimation vs Double Integration}
 \end{figure}
 
-As a last minute test, we also wanted to see if we could track movement in a different shape besides a rectangle and set out to see if we could our movement around a 12 ft (3.6 meter) circle.
+As a last minute test, we also wanted to see if we could track movement in a different shape besides a rectangle and set out to see if we could our movement around a 12 ft radius (3.6 meter) circle.
 
-\todo{circle}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{figures/circle.png}
+	\caption{Circle Tracked Using Step Estimation}
+	\label{circle}
+\end{figure}
 
+While we did not track a perfect circle, we can clearly see that our position reading is generally circular. This error can come from human error as it is hard to orientate the sensor such that it would always be tangent to the circle we were trying to walk. It is also possible that we missed a step in our readings or some other error happened resulting in an ellipsoid shape. It is hard to quantify the error for our tracking data because it hard to determine exactly where the circle is in absolute orientations.  Regardless, the fact that the position readings are somewhat circular is an achievement in itself.
 \chapter{Discussion and Conclusion}
 \section{Discussion}
 \subsection{Problems}
