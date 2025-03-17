@@ -93,12 +93,12 @@
 
 \chapter{Introduction}
 
-When working on lab 3 and especially lab 4, the BNO055 sensor seemed so inconsistent that doing something useful with it would be very inaccurate. Looking at the datasheet gave us the idea to implement other features of the sensor focusing on the fusion modes. The fusion modes were interesting since they already took care of the tedious calibration needed for labs 3 and 4. With this idea, we decided to create an extension to the current BNO055 Library and then verify the features by attempting to track position of a person. Since one of the features of the sensor was to get the linear acceleration (acceleration minus gravity), we figured that it would be possible to get the position by taking the double integral of acceleration for each axis. 
+When working on lab 3 and especially lab 4, the BNO055 sensor seemed so inconsistent that doing something useful with it would be very inaccurate. Looking at the datasheet gave us the idea to implement other features of the sensor focusing on the fusion modes. The fusion modes were interesting since they already took care of the tedious calibration needed for labs 3 and 4. With this idea, we decided to create an extension to the current BNO055 Library and then verify the features by attempting to track position of a person. Since one of the features of the sensor was to get the linear acceleration (acceleration minus gravity), we figured that it would be possible to get the position by taking the double integral of acceleration for each axis. To measure the success of our final project, we measured success based on the completion of the library, and based on if we could get any semblance of accuracy out of the BNO055 while doing position tracking.
 
 
 \chapter{Background}
 
-The BNO055 has many different modes of operation. For labs 3 and 4, only the AMG mode was used. For our purposes, we used the NDOF (9 degrees of freedom) mode since we were interested in absolute positioning. 
+The BNO055 has many different modes of operation. For labs 3 and 4, only the AMG mode was used. For our purposes, we used the NDOF (9 degrees of freedom) mode since we were interested in absolute positioning.
 
 \begin{table}[H]
 	\centering
@@ -249,7 +249,7 @@ void BNO055_Calibrate(void){
   uint8_t gyro = (status & 0b00110000) >> 4;
   uint8_t acc = (status & 0b00001100) >> 2;
   uint8_t mag = status & 0b00000011;
-  
+
   // keep going until fully calibrated
   while(status != 0xff){
   	//read current calibration status
@@ -258,7 +258,7 @@ void BNO055_Calibrate(void){
   	gyro = (status & 0b00110000) >> 4;
   	acc = (status & 0b00001100) >> 2;
   	mag = status & 0b00000011;
-  
+
   	//print out calibration status
   	printf("sys: %d\tgyro: %d\tacc: %d\tmag: %d\n", sys, gyro, acc, mag);
   }
@@ -268,7 +268,6 @@ void BNO055_Calibrate(void){
   BNO055_SetMode(currentMode);//set mode back to previous mode
 }
 \end{lstlisting}
-
 
 
 The calibration can be a bit tricky to get right. After studying the datasheet recommendations and doing some experimentation, we arrived at a method that usually works well. First, leave the sensor stationary until the gyroscope can fully calibrate, usually a few seconds. After that, move the sensor around as if doing a tumble test to calibrate the magnetometer. This should also only take a few seconds to fully calibrate. The accelerometer can be a bit harder to get right. Leave the sensor flat for a few second and then slowly rotate the sensor up to \qty{90}{\degree}. Since the gravity vector is just straight down, rotating around the z axis does not achieve much. Leave the sensor in this new orientation for a few seconds, and then slowly rotate it back to the flat orientation. Do this a few times but change the axis you rotate about. Sometimes the accelerometer calibrates quickly and some times it does not. The system orientation can be calibrated like the magnetometer by doing motions similar to a tumble test or figure-eights. This is what the datasheet recommends however, sometimes the sensor would only calibrate the orientation if it was stationary. After all parameters have been calibrated, the calibration function will print out a block of variables to include in the code. The calibration function also prints the function call needed to load the calibration values into the registers.
@@ -286,9 +285,16 @@ Usually, the saved calibration values will qualify as a full calibration for the
 
 \subsection{Double Integration}
 
-As proof that the BNO055 extension library works, we decided to attempt to do position tracking using only the BNO055 without any gps assistance as the BNO055 can keep track of linear acceleration and euler angles when using the NDOF fusion mode. Our main idea was to use the euler angles spit out from the IMU to create a DCM that rotates sensor body linear acceleration of the IMU into NED coordinates. These NED adjusted accelerations would then be numerically integrated to get the velocity of the sensor, and then the velocity would be integrated again to get a change in position.
+As proof that the BNO055 extension library works, we decided to attempt to do position tracking using only the BNO055 without any gps assistance as the BNO055 can keep track of linear acceleration and euler angles when using the NDOF fusion mode (Nine Degrees of Freedom mode). This lets us use the accelerometer, gyrosocope, and magnetometer to get various other readings like the afformentioned linear acceleration and euler angles. Our main idea was to use the euler angles spit out from the IMU to create a DCM that rotates sensor body linear acceleration of the IMU into North East Down (NED) coordinates. These NED adjusted accelerations would then be numerically integrated to get the velocity of the sensor, and then the velocity would be integrated again to get a change in position.
 In practice however, we quickly learned that the IMU is way too noisy to properly do position tracking as even small amounts of drift in the sensor quickly blast off to sensor readings that put us hundreds of meters from our starting position, even when stationary.
-\todo[inline]{add terminal screenshot of shitty noisy readings}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.5\linewidth]{noisyterminal.png}
+	\caption{Position reading froms after 30 seconds of being stationary in Meters, X-axis, Y-axis, Z-axis}
+	\label{terminal}
+\end{figure}
+
 Indeed, after some brief research and a look at the latest revision of the BNO055 data sheet (ver 1.8), we quickly found that even the manufacturers of the BNO055 do not recommend purely integrating over the accelerations recovered from the sensor. The datasheet specifically mentioned that the error would be unreasonable within seconds. While we knew that position tracking through double integration would be noisy, it would have been nice to know just how bad it can be before setting out on this path.
 
 \begin{figure}[H]
@@ -320,7 +326,7 @@ The next idea that we had was to introduce a deadband over our acceleration read
 	\centering
 	\includegraphics[width = 0.6\linewidth]{2DpositionMovement.png}
 	\caption{Position Track Walking the Perimeter of a Rectangular Room}
-	\label{figure:2D Linear Acceleration Integration, deadband}
+	\label{figure:2D position tracking moving}
 \end{figure}
 From this 2 dimensional position tracking, we can clearly see that we did not track a rectanglular shape in in our position at all, instead we see that the sensor readings drifted, resulting in out position being tracked over 141 meters away from our starting location (0,0) despite us ending our position data at the starting location.
 
@@ -329,14 +335,7 @@ As we were still a bit stumped over what to do with our noisy readings, we discu
 \subsection{Step Estimation}
 After mulling over for a day or two over possible ways to use the BNO055 for position tracking, Alexander remembered a paper he had once seen that used a phone's accelerometer to estimate the distance a person has walked. Upon more research, we discovered a method for dead reckoning that utilizes a person's step length and the natural upward acceleration a person experiences when taking a step. From \cite{8986071}, we learned that the best way to determine if a step is taken is to read an IMU's upward acceleration and to define a peak in upward acceleration as a step. From \cite{7217134}, we learned that there a various different ways to model a step's length, while \cite{7217134} goes into detail about the creation of their step length estimation model, we ended up using two of the simpler methods to define a step. The first was to take our heights in meters and to multiply it by a value of 0.415 and the second step was to take a predetermined amount of steps, measure the distance traveled and divide that by the number of steps.
 
-\todo[inline]{table}
-
-In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration. The reason 30\% of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of 30\% was picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
-
-
-
-
-\begin{table}
+\begin{table}[H]
 	\centering
 	\caption{Step Length Estimated and Calculated}
 	\label{tab:stepLength}
@@ -351,8 +350,22 @@ In our very limited sample size, we were pleased to find that the height based e
 	\end{tabular}
 \end{table}
 
+In our very limited sample size, we were pleased to find that the height based estimation was reasonably good with an error rate of around \todo{percent}\%, but ultimately decided to model our steps using our measured step lengths because we already had them. Utilizing what we had learned from \cite{8986071} and \cite{7217134}, we decided to implement position tracking using the following procedure. We would first calculate an upper and lower acceleration threshold over Z-axis linear acceleration to determine what defines a step. Upon a reading within the upper threshold, we would use Euler angles read from the BNO055 using our library, to determine the orientation of our sensor in NED coordinates and then find how much we stepped in our calculated direction. After a peak, we then waited until our acceleration reached our lower threshold before a new step can be measured to prevent multiple step events happening from one real life step. The thresholds were calculated by walking along a straight line and finding the highest and lowest acceleration points. Then to get our upper threshold, we took 70\% of the highest reading and to get our lowest threshold, we added 30\% of the absolute value of the lowest reading to our acceleration. The reason 30\% of the absolute value was added was because the lowest acceleration was often negative, resulting in an even lower lower threshold, which would be detrimental to our step detection. The value of 30\% and 70\% were picked for threshold adjustment after trial and error, in testing, this felt responsive without being noisy and picking up non existent steps.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{accelthreshold.png}
+	\caption{Acceleration Threshold Example}
+	\label{figure:Acceleration}
+\end{figure}
+
 \chapter{Evaluation}
-For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north.
+For all testing, a room was used that had a tiled floor. These tiles were exact \qty{12}{\in} squares. This made setting up an ideal path to walk really easy since the position can be found by just counting tiles. To figure out the actual orientation of the room we were using, a map and protractor were used to find how many degree from true north one of the walls was. This turned out to be \qty{6}{\degree}. To find the angle of the room from magnetic north, Earth's magnetic field declination at our location (\qty{12.7}{\degree}) was used and subtracted from the angle of the room from true north. This gave a final angle of the room from magnetic north of \qty{6.7}{\degree} east of north. To test our position tracking regardless of implementation, we typically walked around the room holding the BNO055 such that it is pointing "forward" towards the direction we will step. The BNO055 was kept level and held like one would a television remote.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.5\linewidth]{figures/orientationAnnotated.jpg}
+	\caption{Orientation of sensor}
+	\label{orientation of sensor}
+\end{figure}
 
 \begin{figure}[H]
 	\centering
@@ -377,7 +390,8 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 
 
 \section{Position Tracking}
-
+\subsection{Double Integration}
+Double Integration over the BNO055's orientation adjusted linear acceleration was much too noisy to properly be of any use. As discussed earlier, walking in a rectangular position would drift and still result in readings hundreds of meters away.
 % \begin{figure}
 % 	\centering
 % 	\includegraphics[width = 0.6\linewidth]{dummy}
@@ -385,8 +399,8 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 % 	\label{fig:dummy}
 % \end{figure}
 
-\section{Step Estimation}
-
+\subsection{Step Estimation}
+Step estimation on the other hand, was fairly successful. After some calibration testing over the different thresholds of the acceleration readings, we were eventually successful in tracking our movement walking in a rectangle around our testing room.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width = 0.6\linewidth]{stepEstimationPath.png}
@@ -400,7 +414,19 @@ For all testing, a room was used that had a tiled floor. These tiles were exact 
 	\caption{Step Estimation Error}
 	\label{fig:stepEstimationError}
 \end{figure}
+Given that a step is required to be a whole step length relative to the sensor, the sensor can really only be accurate up to a single step length in position, assuming that a step is always captured and the BNO055 is always facing the correct orientation. However given that our short test shows that our BNO055 can track our movements within a meter of a our actual location with a room shows that it is somewhat possible to get accurate positional tracking done with the BNO055.
 
+As another comparison between the two, walking around the same rectangular area as before, we can see that the Step Estimation is vastly superior in tracking the rectangular movement than the double integration method.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width = 0.6\linewidth]{figures/SameTime.png}
+	\caption{Step Estimation vs Double Integration}
+	\label{Step Estimation vs Double Integration}
+\end{figure}
+
+As a last minute test, we also wanted to see if we could track movement in a different shape besides a rectangle and set out to see if we could our movement around a 12 ft (3.6 meter) circle.
+
+\todo{circle}
 
 \chapter{Discussion and Conclusion}
 \section{Discussion}
